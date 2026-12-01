@@ -1,5 +1,17 @@
 
 
+
+Update:
+
+* SDM: Resolved all CVM issues and deployed the changes to UAT.
+* RIO Access: Following up through email and Teams for approval, but haven’t received a response yet.
+* POC: Working on fetching the latest/updated data from the DB and updating it in the Data Catalog UI.
+
+
+
+
+
+
 Hi Team, I’m still waiting for approval on the email sent for APIGEE FID and Client ID creation for the CitiML to Data Catalog integration.
 
 Could someone please follow up on the approval? If we receive approval during your working hours, please help raise the ServiceNow incident for FID creation using the template mentioned in the onboarding document and attach the approval email.
