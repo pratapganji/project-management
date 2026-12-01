@@ -1,6 +1,29 @@
 
 
 
+Creation of an APIGEE functional FID is required in PROD to enable authorized API connectivity for the CitiML to Data Catalog integration.
+
+1. Verify the approved FID details and attached authorization.
+2. APIGEE support team creates the functional FID in PROD.
+3. Verify the FID is created successfully.
+4. Proceed with client credential registration and API subscription onboarding through the approved process.
+
+
+If FID creation causes any issues, request APIGEE support to disable or remove the newly created FID and associated access. Existing application functionality will remain unchanged.
+
+
+If FID creation causes any issues, request APIGEE support to disable or remove the newly created FID and associated access. Existing application functionality will remain unchanged.
+
+
+
+APIGEE onboarding approval obtained. UAT FID creation was completed under INC0029474747. PROD FID details will be validated before implementation.
+
+
+Verify the functional FID exists in the PROD APIGEE portal with the approved ownership and application details. Confirm successful creation with APIGEE support before proceeding with credential and subscription onboarding.
+
+
+
+
 Update:
 
 * SDM: Resolved all CVM issues and deployed the changes to UAT.
