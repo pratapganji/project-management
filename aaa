@@ -2,6 +2,33 @@
 
 Hi Team,
 
+We have submitted Change Request CHG0001927974 for PROD APIGEE functional FID creation as part of the CitiML to Data Catalog integration.
+
+Could you please review and accept the change task CTASK0004575588 for the required FID creation?
+
+Details:
+
+* Environment: PROD
+* FID: rio-176352-apim-fid
+* UAT Incident Reference: INC0029474747 (FID successfully created in UAT)
+* PROD Change Request: CHG0001927974
+* PROD Change Task: CTASK0004575588
+
+Please let us know once the PROD FID has been created so we can validate and proceed with the remaining APIGEE onboarding activities.
+
+Thanks,
+Pratap
+
+
+
+
+
+
+
+
+
+Hi Team,
+
 We have raised and submitted the PROD Change Request CHG0001927974 for APIGEE functional FID creation (rio-176352-apim-fid) as part of the CitiML to Data Catalog integration.
 
 The UAT FID has already been created successfully under INC0029474747.
