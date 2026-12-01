@@ -1,6 +1,37 @@
 
 Hi Team,
 
+We raised PROD change request CHG0001927974 for creating the APIGEE functional FID under CSI 176352 to enable RIO API access for the CitiML to Data Catalog integration.
+
+We followed the APIGEE onboarding Confluence instructions and referred to the earlier UAT request INC0029474747, under which the UAT FID was successfully created.
+
+However, the PROD CR has been rejected by the CV approval team because the impacted application and service offering are mapped to CV Market Data Distribution (CSI 161807), whereas this change is associated with CSI 176352 and does not impact the CV application.
+
+Could you please help clarify:
+
+1. Which service, service offering, and configuration item should be selected for the PROD FID creation under CSI 176352?
+2. Is the CV L2 support change task required for this activity, or should we use a different support group?
+3. Can we correct and resubmit the existing CR, or do we need to raise a new change request?
+
+Andri/Sachin: Since the UAT FID was created successfully using the earlier onboarding process, your guidance on the correct PROD change mapping would be helpful.
+
+This is a priority for our CitiML to Data Catalog integration, and we need to complete PROD FID creation as soon as possible.
+
+Appreciate your support in resolving this and getting the change approved at the earliest.
+
+Thanks,
+Pratap
+
+
+
+
+
+
+
+
+
+Hi Team,
+
 Could you please review and approve the below change request scheduled for tomorrow, December 2, 2026?
 
 CR Number: CHG0001927974
