@@ -1,5 +1,63 @@
 
 
+Hi Preethi,
+
+Please find the answers below for PROD APIGEE FID creation.
+
+Mandatory Questions:
+
+A) New Application, Migration or BAU Release?
+
+* BAU enhancement – Creation of a new APIGEE functional FID for the existing CitiML to Data Catalog integration.
+
+B) Are you onboarding new processes/components?
+
+* No new application processes or server components. Only a new functional FID is being provisioned.
+
+C) Servers are marked Live (Yes/No)?
+
+* N/A – No server changes involved.
+
+D) ITRS setup reviewed and in place (Yes/No)?
+
+* N/A – No ITRS monitoring changes required.
+
+E) App reboot scripts up-to-date and reviewed (Yes/No)?
+
+* N/A – No application restart required.
+
+Tasks for CV L2 Support:
+
+1. Was UAT done?
+
+* Yes. UAT FID created successfully.
+* INC Reference: INC0029474747
+
+2. Manual code changes / rollback details?
+
+* N/A – No code deployment involved.
+
+3. Manual steps required?
+
+* Create the functional FID rio-176352-apim-fid in the PROD Citi Velocity portal using the approved onboarding details.
+
+4. Akamai Refresh?
+
+* N/A
+
+5. Static Cloud Refresh?
+
+* N/A
+
+Please let me know if any additional information is required.
+
+
+
+
+
+
+
+
 
 Creation of an APIGEE functional FID is required in PROD to enable authorized API connectivity for the CitiML to Data Catalog integration.
 
