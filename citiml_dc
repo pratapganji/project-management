@@ -1,4 +1,46 @@
 
+spring.application.name=citifix-dc-poc
+server.port=8080
+
+spring.servlet.multipart.enabled=true
+spring.servlet.multipart.max-file-size=20MB
+spring.servlet.multipart.max-request-size=20MB
+
+ENV=dev
+
+# Oracle datasource - use SDM DEV configuration
+spring.datasource.url=${DEV_ORACLE_JDBC_URL}
+spring.datasource.username=C167969RPC
+spring.datasource.password=${ORACLE_DB_PASSWORD}
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+
+# JPA
+spring.jpa.database-platform=org.hibernate.dialect.OracleDialect
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.open-in-view=false
+
+# Actuator
+management.endpoints.web.exposure.include=health,info,metrics,env
+management.endpoint.health.show-details=always
+
+# Dictionary API
+integration.dictionary.host=https://qa.apac.isg.icgservices.citigroup.net
+integration.dictionary.base-path=/isg/internal/data-highway/dictionary-api/v1/ISG
+integration.dictionary.provider=Olympus
+integration.dictionary.version=current
+integration.dictionary.client-id=${DICTIONARY_CLIENT_ID}
+integration.dictionary.client-secret=${DICTIONARY_CLIENT_SECRET}
+integration.dictionary.insecure-ssl=false
+
+# NGC secret reference
+SECRET_NICKNAME=SDM_ORACLE_PSWD
+
+
+
+
+
+
+
 Hi Team,
 
 As per the APIGEE onboarding document, I have sent an email requesting approval for the creation of a new FID for RIO (CSI 161090).
