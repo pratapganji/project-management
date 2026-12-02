@@ -1,4 +1,33 @@
 
+Hi Marco,
+
+I noticed that the CR has been rejected again despite incorporating the requested changes.
+
+As per the Confluence documentation, for FID creation in UAT, we obtained approval through email and subsequently raised the INC. We have already shared both the approval email and INC details.
+
+Could you please clarify what additional information is required? Since our team does not have direct access to raise CRs, we have to coordinate with another team for every revision following a rejection.
+
+Could someone from the Change Management team please share a previously approved CR for a similar activity or provide the exact requirements for the pre-implementation evidence, backout plan, and change tasks?
+
+Having clear guidance and a reference that meets the approval criteria would help us avoid repeated rejections, unnecessary rework, and delays in implementation.
+
+Your prompt support would be appreciated, considering the activity is planned for tomorrow.
+
+Thanks,
+Pratap
+
+
+
+
+
+
+
+
+
+
+
+
+
 Hi Preethi,
 
 While raising the new PROD CR, could you please use the below details and ensure the Implementation Plan, Backout Plan, validation evidence, and change tasks are aligned?
