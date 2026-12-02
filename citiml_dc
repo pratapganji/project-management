@@ -1,4 +1,22 @@
 
+
+Hi Marco,
+
+We reviewed the rejection comments for CHG0001934147.
+
+Could you please share a sample approved CR for a similar APIGEE FID creation activity, particularly the Implementation Plan, Backout Plan, Pre-Implementation Validation, and Post-Implementation Check sections?
+
+Also, could you clarify which duplicate CTASKs need to be removed?
+
+This will help us address the gaps correctly and avoid further rejections.
+
+Thanks for your support.
+
+
+
+
+
+
 Hi Team,
 
 We have raised a new change request CHG0001934147 for PROD APIGEE functional FID creation under CSI 176352.
