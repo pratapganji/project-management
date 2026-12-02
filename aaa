@@ -1,4 +1,29 @@
 
+Hi Preethi,
+
+Could you please help raise a fresh CR for PROD APIGEE FID creation under CSI 176352?
+
+This time, let’s make sure we address all three rejection points mentioned by Marco:
+
+1. Pre-Implementation Validation Evidence: Attach the UAT FID creation evidence from INC0029474747, along with the APIGEE onboarding approval/sign-off and any available verification results. If evidence is unavailable, please coordinate with the APIGEE team before marking the pre-test as exempt.
+2. Detailed Backout Plan: Include the responsible support team, estimated execution time, rollback trigger conditions, and step-by-step instructions to disable/delete the newly created PROD FID through the APIGEE support team if creation or validation fails. Also include verification that existing functionality remains unaffected.
+3. Duplicate Change Tasks: Ensure only one CV L2 support task is created. Marco specifically mentioned CTASK0004584451 and CTASK0004584425 as duplicates. Please also consolidate duplicate validation tasks while retaining separate implementation and post-validation responsibilities where required.
+
+For the implementation plan, please include the step-by-step FID creation process, required details, and validation checkpoints.
+
+Since the CR has already been rejected multiple times, could you please review these points carefully before resubmitting? We need to complete this PROD FID creation as soon as possible.
+
+Thanks for your help.
+
+
+
+
+
+
+
+
+
+
 Hi Marco,
 
 Our change request CHG0001934147 has been rejected again.
