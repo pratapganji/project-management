@@ -1,4 +1,27 @@
 
+Hi Marco,
+
+Our change request CHG0001934147 has been rejected again.
+
+We have followed the available Confluence instructions and copied the relevant details from a previously approved CR. However, we are still receiving multiple rejections.
+
+I have been trying to resolve this since this morning and have already requested a sample approved CR that meets your team’s standards, but we have not received one yet.
+
+Could you please share a previously approved CR for a similar activity or provide the exact requirements for the pre-implementation evidence, backout plan, and change tasks?
+
+Having a reference that meets your approval criteria would help us avoid repeated rejections and unnecessary delays.
+
+This is a priority for our CitiML to Data Catalog integration, and we need to complete the PROD FID creation as soon as possible.
+
+Appreciate your support in helping us get this approved.
+
+Thanks,
+Pratap
+
+
+
+
+
 
 @Bean(name = "dataSource")
 @Primary
