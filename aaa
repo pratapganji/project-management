@@ -3,17 +3,57 @@ Hi Preethi,
 
 Could you please help raise a fresh CR for PROD APIGEE FID creation under CSI 176352?
 
-This time, let’s make sure we address all three rejection points mentioned by Marco:
+Please use the below details while filling the CR.
 
-1. Pre-Implementation Validation Evidence: Attach the UAT FID creation evidence from INC0029474747, along with the APIGEE onboarding approval/sign-off and any available verification results. If evidence is unavailable, please coordinate with the APIGEE team before marking the pre-test as exempt.
-2. Detailed Backout Plan: Include the responsible support team, estimated execution time, rollback trigger conditions, and step-by-step instructions to disable/delete the newly created PROD FID through the APIGEE support team if creation or validation fails. Also include verification that existing functionality remains unaffected.
-3. Duplicate Change Tasks: Ensure only one CV L2 support task is created. Marco specifically mentioned CTASK0004584451 and CTASK0004584425 as duplicates. Please also consolidate duplicate validation tasks while retaining separate implementation and post-validation responsibilities where required.
+1. Short Description:
+PROD APIGEE Functional FID Creation for CitiML to Data Catalog Integration
 
-For the implementation plan, please include the step-by-step FID creation process, required details, and validation checkpoints.
+2. Justification:
+Creation of a PROD APIGEE functional FID is required to enable authorized RIO API connectivity for the CitiML to Data Catalog integration.
 
-Since the CR has already been rejected multiple times, could you please review these points carefully before resubmitting? We need to complete this PROD FID creation as soon as possible.
+3. Implementation Plan:
 
-Thanks for your help.
+* APIGEE support team to verify the approved FID request and ownership details.
+* Create the functional FID rio-176352-apim-fid in PROD.
+* Verify the FID is created successfully in the PROD portal.
+* Validate the FID name, application, CSI ownership, and environment.
+* Confirm successful creation before proceeding with credential and subscription onboarding.
+
+4. Pre-Implementation Test Details:
+
+* APIGEE onboarding process completed in UAT under INC0029474747.
+* Attach available UAT FID creation confirmation, validation evidence, and APIGEE onboarding approval/sign-off.
+* Verify PROD FID details and approvals before implementation.
+
+5. Backout Plan:
+
+* Execution time: 60 minutes (proposed; confirm with APIGEE support).
+* Responsible team: APIGEE support team.
+* Trigger: FID creation fails, incorrect ownership/details are identified, or post-implementation validation fails.
+* Stop further credential and subscription onboarding.
+* Raise a request with APIGEE support to disable or delete the newly created PROD FID.
+* APIGEE support to revoke any associated access or subscriptions created during implementation.
+* Verify the FID is inactive/removed and existing application functionality remains unaffected.
+* Record the rollback confirmation in the CR.
+
+6. Post-Implementation Validation:
+
+* Execution time: 60 minutes (proposed).
+* Verify rio-176352-apim-fid exists in the PROD APIGEE portal.
+* Verify CSI 176352 ownership and RIO application details.
+* Obtain confirmation from the APIGEE support team.
+* Attach evidence of successful FID creation to the CR.
+
+7. Change Tasks:
+
+* One implementation task assigned to the APIGEE/appropriate implementation support team.
+* One post-implementation validation task.
+* Only one CV L2 support task, if required, using advanced template TTMP0000040645.
+* Avoid duplicate implementation, CV support, or validation tasks.
+
+Please also ensure that the UAT validation evidence and approval confirmation are attached directly to the CR.
+
+Thanks for your help!
 
 
 
