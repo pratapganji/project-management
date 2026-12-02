@@ -1,113 +1,87 @@
 
 Hi Preethi,
 
-Could you please help raise a fresh CR for PROD APIGEE FID creation under CSI 176352?
+While raising the new PROD CR, could you please use the below details and ensure the Implementation Plan, Backout Plan, validation evidence, and change tasks are aligned?
 
-Please use the below details while filling the CR.
+We are following the APIGEE API Onboarding Confluence documentation. The functional FID was already created in UAT through INC0029474747, and we now need the corresponding FID in PROD for CitiML to Data Catalog integration.
 
-1. Short Description:
-PROD APIGEE Functional FID Creation for CitiML to Data Catalog Integration
+1. Change Details
 
-2. Justification:
-Creation of a PROD APIGEE functional FID is required to enable authorized RIO API connectivity for the CitiML to Data Catalog integration.
+* Change type: Normal Change
+* Environment: PROD
+* Owning CSI: 176352
+* Application: RIO
+* User type: Functional
+* FID requested: rio-176352-apim-fid
+* Short description: PROD APIGEE Functional FID Creation for RIO – CSI 176352
+* Service, service offering, and configuration item: Select the correct values associated with owning CSI 176352. Do not select CV Market Data Distribution (161807).
 
-3. Implementation Plan:
+2. Justification
 
-* APIGEE support team to verify the approved FID request and ownership details.
-* Create the functional FID rio-176352-apim-fid in PROD.
-* Verify the FID is created successfully in the PROD portal.
-* Validate the FID name, application, CSI ownership, and environment.
-* Confirm successful creation before proceeding with credential and subscription onboarding.
+Create the APIGEE functional FID in PROD to enable authorized RIO API connectivity for the CitiML to Data Catalog integration.
 
-4. Pre-Implementation Test Details:
+The corresponding FID was successfully created in UAT under INC0029474747. This change is to complete the corresponding PROD onboarding.
 
-* APIGEE onboarding process completed in UAT under INC0029474747.
-* Attach available UAT FID creation confirmation, validation evidence, and APIGEE onboarding approval/sign-off.
-* Verify PROD FID details and approvals before implementation.
+3. Implementation Plan
 
-5. Backout Plan:
+1. APIGEE/Citi Velocity support team verifies the approved FID onboarding request and ownership details.
+2. Access the PROD Citi Velocity/APIGEE portal.
+3. Verify whether the requested functional FID already exists to avoid duplicate creation.
+4. Create the new functional FID for RIO under CSI 176352 with the approved ownership details.
+5. Verify the FID has been successfully created in PROD.
+6. Confirm the correct application, environment, FID name, and CSI ownership.
+7. Record the creation confirmation and supporting evidence in the CR.
+8. Handover for subsequent credential and API subscription onboarding after approval.
 
-* Execution time: 60 minutes (proposed; confirm with APIGEE support).
-* Responsible team: APIGEE support team.
-* Trigger: FID creation fails, incorrect ownership/details are identified, or post-implementation validation fails.
-* Stop further credential and subscription onboarding.
-* Raise a request with APIGEE support to disable or delete the newly created PROD FID.
-* APIGEE support to revoke any associated access or subscriptions created during implementation.
-* Verify the FID is inactive/removed and existing application functionality remains unaffected.
-* Record the rollback confirmation in the CR.
+No application deployment or existing application configuration change is included in this CR.
 
-6. Post-Implementation Validation:
+4. Pre-Implementation Test Details
 
-* Execution time: 60 minutes (proposed).
-* Verify rio-176352-apim-fid exists in the PROD APIGEE portal.
-* Verify CSI 176352 ownership and RIO application details.
-* Obtain confirmation from the APIGEE support team.
-* Attach evidence of successful FID creation to the CR.
+The corresponding UAT functional FID was created under INC0029474747.
 
-7. Change Tasks:
+Attach the available UAT FID creation confirmation, relevant verification evidence, and APIGEE onboarding approval/sign-off. Validate the requested PROD ownership and application details before implementation.
 
-* One implementation task assigned to the APIGEE/appropriate implementation support team.
+Please do not mark UAT validation as completed unless the supporting evidence is available.
+
+5. Backout Plan
+
+Responsible team: APIGEE/Citi Velocity support (confirm assignment and execution time).
+
+Trigger: Incorrect FID details, duplicate FID, unauthorized configuration, or unsuccessful post-implementation validation.
+
+1. Stop any further PROD credential or subscription onboarding.
+2. Notify APIGEE/Citi Velocity support of the rollback requirement.
+3. Request the authorized support team to disable or remove the newly created PROD functional FID.
+4. Revoke any access created specifically as part of this change, if applicable.
+5. Verify that the FID is inactive or removed.
+6. Confirm existing application functionality and previously existing FIDs remain unaffected.
+7. Document the rollback result and confirmation in the CR.
+
+6. Post-Implementation Validation
+
+1. Verify the requested FID exists in the PROD APIGEE portal.
+2. Confirm application RIO and CSI 176352 ownership.
+3. Validate that the FID is associated with the correct PROD environment.
+4. Obtain confirmation from APIGEE support.
+5. Attach the successful creation evidence to the CR.
+
+7. Change Tasks
+
+Please ensure there are no duplicate tasks.
+
+* One implementation task for the appropriate APIGEE/Citi Velocity support team.
 * One post-implementation validation task.
-* Only one CV L2 support task, if required, using advanced template TTMP0000040645.
-* Avoid duplicate implementation, CV support, or validation tasks.
+* Add only one CV L2 support task using advanced template TTMP0000040645 if required by the onboarding process, under the owning CSI’s change.
 
-Please also ensure that the UAT validation evidence and approval confirmation are attached directly to the CR.
+Please also verify the correct assignment groups before submission.
+
+8. Supporting Evidence
+
+Attach the UAT incident INC0029474747, available UAT FID creation evidence, and onboarding approval/sign-off. Reference the APIGEE onboarding Confluence documentation.
+
+Please ensure the new CR covers only the actual FID creation activity and that the implementation and backout procedures correspond to each other.
 
 Thanks for your help!
-
-
-
-
-
-
-
-
-
-
-Hi Marco,
-
-Our change request CHG0001934147 has been rejected again.
-
-We have followed the available Confluence instructions and copied the relevant details from a previously approved CR. However, we are still receiving multiple rejections.
-
-I have been trying to resolve this since this morning and have already requested a sample approved CR that meets your team’s standards, but we have not received one yet.
-
-Could you please share a previously approved CR for a similar activity or provide the exact requirements for the pre-implementation evidence, backout plan, and change tasks?
-
-Having a reference that meets your approval criteria would help us avoid repeated rejections and unnecessary delays.
-
-This is a priority for our CitiML to Data Catalog integration, and we need to complete the PROD FID creation as soon as possible.
-
-Appreciate your support in helping us get this approved.
-
-Thanks,
-Pratap
-
-
-
-
-
-
-@Bean(name = "dataSource")
-@Primary
-public HikariDataSource dataSource(
-        @Qualifier("oracleDataSourceProperties")
-        DataSourceProperties properties) {
-
-    String password = secretUtil.getOraasDbPassword();
-
-    if (password == null || password.isBlank()) {
-        throw new IllegalStateException(
-            "NGC returned an empty Oracle password");
-    }
-
-    properties.setPassword(password);
-
-    return properties
-            .initializeDataSourceBuilder()
-            .type(HikariDataSource.class)
-            .build();
-}
 
 
 
