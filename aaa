@@ -1,4 +1,30 @@
 
+
+@Bean(name = "dataSource")
+@Primary
+public HikariDataSource dataSource(
+        @Qualifier("oracleDataSourceProperties")
+        DataSourceProperties properties) {
+
+    String password = secretUtil.getOraasDbPassword();
+
+    if (password == null || password.isBlank()) {
+        throw new IllegalStateException(
+            "NGC returned an empty Oracle password");
+    }
+
+    properties.setPassword(password);
+
+    return properties
+            .initializeDataSourceBuilder()
+            .type(HikariDataSource.class)
+            .build();
+}
+
+
+
+
+
 @Andrii: The CV approval team has indicated that this change does not belong to the CV application. However, the APIGEE onboarding Confluence page currently instructs us to create a change task for CV L2 Support, as shown in the screenshot below.
 
 Could you please review and confirm whether these instructions are applicable to our CSI 176352, or whether a different approval process and support group should be followed? If the Confluence instructions are incorrect, could you also help get them updated?
