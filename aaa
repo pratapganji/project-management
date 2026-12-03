@@ -1,5 +1,10 @@
 
 
+Connected with Sakthivel today regarding the Hierarchy Lookup Details – Ad hoc Mechanism task. He provided a high-level overview of the existing and new API-based processes and shared the Scala repository for further analysis. Detailed Autosys job configurations are yet to be shared.
+Regarding the reported 503 error during the monthly data load, I identified that the UAT API URL was being used in PROD. I shared the correct PROD URL with Sakthivel, and he is updating the configuration accordingly. Validation is pending.
+
+
+
 Today’s update:
 
 * Suraj confirmed that Black Duck cannot be removed from the LSE pipeline, so the scan will continue as part of the PROD vulnerability validation.
