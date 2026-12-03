@@ -1,4 +1,17 @@
 
+
+Today’s update:
+
+* Suraj confirmed that Black Duck cannot be removed from the LSE pipeline, so the scan will continue as part of the PROD vulnerability validation.
+* Since the latest Black Duck report is still showing Java-related CVMs, I reached out to Anbunithi/JDBC team again to verify and provide an updated remediation JAR if required.
+* I also reached out to Mahesh to discuss cleanup of duplicate records in the database that were created during the previous SB User Consumption deployments.
+
+
+
+
+
+
+
 Hi Anbunithi,
 
 We have deployed the Olympus JDBC 3.0.20.CVM remediation JAR to PROD.
