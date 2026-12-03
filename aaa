@@ -1,5 +1,9 @@
 
 
+For PROD APIGEE FID creation, the earlier CRs were rejected due to concerns with the backout plan, pre-implementation evidence, and duplicate change tasks. We coordinated with the Change Management team and raised a new CR (CHG0001937876) with the required corrections. We are currently following up for Change Management approval to proceed with PROD FID creation.
+
+
+
 Connected with Sakthivel today regarding the Hierarchy Lookup Details – Ad hoc Mechanism task. He provided a high-level overview of the existing and new API-based processes and shared the Scala repository for further analysis. Detailed Autosys job configurations are yet to be shared.
 Regarding the reported 503 error during the monthly data load, I identified that the UAT API URL was being used in PROD. I shared the correct PROD URL with Sakthivel, and he is updating the configuration accordingly. Validation is pending.
 
