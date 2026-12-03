@@ -1,3 +1,11 @@
+int expandedXPathColumnIndex =
+    findColumnIndex(headerRow, "expandedxpath");
+
+if (expandedXPathColumnIndex < 0) {
+    throw new BadRequestException(
+        "Required column not found: Expanded XPath");
+}
+
 
 
 
