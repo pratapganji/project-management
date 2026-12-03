@@ -1,4 +1,10 @@
 
+
+For the CitiML to Data Catalog integration, we tested the updated Expanded XPath Excel containing 1,838 records. We successfully processed 1,420 XPaths, resulting in 544 concepts in Data Catalog. The remaining 418 records are currently unaccounted for. We are reviewing the existing filters and complex XPath expressions to identify why these records were excluded and determine how to accommodate them as concepts and attributes without skipping any records.
+
+
+
+
 Hi Team,
 
 We tested the updated Expanded XPath Excel containing 1,838 records using our CitiML to Data Catalog POC.
