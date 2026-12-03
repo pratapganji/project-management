@@ -8,6 +8,15 @@ if (expandedXPathColumnIndex < 0) {
 
 
 
+String selectedXPath = readCellAsTrimmedString(
+    row.getCell(expandedXPathColumnIndex), formatter);
+
+if (!selectedXPath.isEmpty()) {
+    fieldSpecs.add(selectedXPath);
+}
+
+
+
 
 {
   "dictionary": {
