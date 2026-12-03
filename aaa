@@ -1,5 +1,8 @@
 
 
+For the CitiML to Data Catalog integration, Rupesh shared the latest code, which we integrated into our repository. We completed the required application properties, NGC secret connectivity, and Helm configuration changes. We also configured the deployment pipelines and successfully deployed the application in both DEV and UAT. Database connectivity is working, and the next step is API validation and end-to-end testing.
+
+
 For PROD APIGEE FID creation, the earlier CRs were rejected due to concerns with the backout plan, pre-implementation evidence, and duplicate change tasks. We coordinated with the Change Management team and raised a new CR (CHG0001937876) with the required corrections. We are currently following up for Change Management approval to proceed with PROD FID creation.
 
 
