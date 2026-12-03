@@ -1,28 +1,19 @@
 
+Hi Anbunithi,
 
-Hi Preethi,
+We have deployed the Olympus JDBC 3.0.20.CVM remediation JAR to PROD.
 
-I have included you in the email chain with Change Management.
+The latest Black Duck scan is already showing our newly deployed Python dependency versions, so the new PROD build appears to have been picked up. However, the following Java components are still appearing under Black Duck:
 
-For Point 2, please update the Backout Plan with the following details:
+* Logback – 1.6.2
+* Logback – 1.6.3
+* jackson-core – 2.22.2
+* jackson-databind – 2.22.0
 
-Backout Execution Time: 60 minutes (subject to APIGEE support confirmation).
+Could you please confirm whether these versions are coming from the 3.0.20.CVM JDBC JAR and whether any further JDBC JAR update is required to remediate these findings?
 
-Backout Trigger: FID creation fails, incorrect FID details are identified, or post-implementation validation fails.
-
-Backout Steps:
-
-1. Stop further credential and subscription onboarding.
-2. Request the APIGEE/Citi Velocity support team to disable or remove the newly created PROD FID.
-3. Revert any PROD Content Provider, host, or pattern entitlement changes made during implementation to their previous configuration.
-4. Revoke any associated new access or subscriptions created during this change.
-5. Verify that the changes have been reversed and existing application functionality remains unaffected.
-6. Attach rollback confirmation and evidence to the CR.
-
-Please confirm the execution steps and responsible support team before updating the CR.
-
-As suggested by Change Management, please correct and resubmit the existing CR.
-
+Thanks,
+Pratap
 
 
 
