@@ -1,5 +1,24 @@
 
 
+
+{
+  "dictionary": {
+    "releaseVersion": "v1",
+    "logicalName": "CITIML_Expanded_XPath_Test",
+    "physicalName": "CITIML_Expanded_XPath_Test",
+    "displayName": "CITIML_Expanded_XPath_Test",
+    "dictionaryType": "PHYSICAL",
+    "description": "CitiML Expanded XPath POC",
+    "concepts": {}
+  }
+}
+
+
+
+
+
+
+
 Hi Marco,
 
 We reviewed the rejection comments for CHG0001934147.
