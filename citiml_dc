@@ -1,3 +1,19 @@
+
+Hi Team,
+
+We tested the updated Expanded XPath Excel containing 1,838 records using our CitiML to Data Catalog POC.
+
+As per the SOAP UI response, 1,420 XPaths were processed for publishing, resulting in 544 concepts, while 418 records remain unaccounted for.
+
+We will review the existing filters and analyze the remaining XPath expressions, including complex conditions and multiple XPaths, to determine how they can be accommodated as concepts and attributes without skipping records.
+
+Sharing the SOAP UI response and updated Excel for reference.
+
+
+
+
+
+
 int expandedXPathColumnIndex =
     findColumnIndex(headerRow, "expandedxpath");
 
