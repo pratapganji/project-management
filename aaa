@@ -1,5 +1,36 @@
 
 
+Hi Preethi,
+
+I have included you in the email chain with Change Management.
+
+For Point 2, please update the Backout Plan with the following details:
+
+Backout Execution Time: 60 minutes (subject to APIGEE support confirmation).
+
+Backout Trigger: FID creation fails, incorrect FID details are identified, or post-implementation validation fails.
+
+Backout Steps:
+
+1. Stop further credential and subscription onboarding.
+2. Request the APIGEE/Citi Velocity support team to disable or remove the newly created PROD FID.
+3. Revert any PROD Content Provider, host, or pattern entitlement changes made during implementation to their previous configuration.
+4. Revoke any associated new access or subscriptions created during this change.
+5. Verify that the changes have been reversed and existing application functionality remains unaffected.
+6. Attach rollback confirmation and evidence to the CR.
+
+Please confirm the execution steps and responsible support team before updating the CR.
+
+As suggested by Change Management, please correct and resubmit the existing CR.
+
+
+
+
+
+
+
+
+
 Hi Team,
 
 Apologies for the multiple emails. We have already reached out to the respective team regarding the closure of INC0029474747.
