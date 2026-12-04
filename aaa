@@ -1,5 +1,26 @@
 
 
+Analyze this entire repository for potential exposure to Java4Shell (CVE-2026-114938).
+
+According to the internal security advisory dated November 20, 2026, Oracle JDK 8 and 11 are not affected, while JDK 17, 21 and 25 require verification and remediation if vulnerable.
+
+1. Identify all Java build-time and runtime versions.
+2. Review Dockerfiles, pom.xml, Jenkinsfile, deployment manifests, environment configurations and bundled Java runtimes.
+3. Identify the current Docker base image and exact image tag.
+4. Check for environment-specific configurations for DEV, UAT, PROD and COB.
+5. Check Java usage through Spark, JDBC or third-party components, even if the application is Python-based.
+6. Identify whether remediation is required or whether additional verification is needed.
+7. Provide exact file names, line numbers, existing versions and recommended changes.
+8. Clearly distinguish repository configuration from actual deployed runtime versions.
+
+Do not modify any files. Provide an assessment report only. Do not assume an image is patched without supporting evidence.
+
+
+
+
+
+
+
 For the CitiML to Data Catalog integration, Rupesh shared the latest code, which we integrated into our repository. We completed the required application properties, NGC secret connectivity, and Helm configuration changes. We also configured the deployment pipelines and successfully deployed the application in both DEV and UAT. Database connectivity is working, and the next step is API validation and end-to-end testing.
 
 
