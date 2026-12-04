@@ -1,21 +1,21 @@
 
+Hi Sanket,
 
-Analyze this entire repository for potential exposure to Java4Shell (CVE-2026-114938).
+As discussed, we have corrected the column name in the SDM File Export application and deployed the changes to UAT. The API is now working as expected.
 
-According to the internal security advisory dated November 20, 2026, Oracle JDK 8 and 11 are not affected, while JDK 17, 21 and 25 require verification and remediation if vulnerable.
+Sanket, could you please validate and provide your sign-off?
 
-1. Identify all Java build-time and runtime versions.
-2. Review Dockerfiles, pom.xml, Jenkinsfile, deployment manifests, environment configurations and bundled Java runtimes.
-3. Identify the current Docker base image and exact image tag.
-4. Check for environment-specific configurations for DEV, UAT, PROD and COB.
-5. Check Java usage through Spark, JDBC or third-party components, even if the application is Python-based.
-6. Identify whether remediation is required or whether additional verification is needed.
-7. Provide exact file names, line numbers, existing versions and recommended changes.
-8. Clearly distinguish repository configuration from actual deployed runtime versions.
+Team, please give us a heads-up whenever there are any database table or column changes so we can make the corresponding updates on our side.
 
-Do not modify any files. Provide an assessment report only. Do not assume an image is patched without supporting evidence.
+For reference, below are the three queries we are currently using for Party DTC Map export:
 
+1. 1-Day Load – Retrieves current, completed records within the specified day window.
+2. 7-Day Load – Retrieves current, completed records within the last seven days.
+3. Full Load – Retrieves the latest current, completed records without a date restriction.
 
+All three queries use C167969RPC.OM_CATALOGUE_PARTY_DTC_MAP with PARTY_DTC_MAP_SK for record selection.
+
+Thank you!
 
 
 
