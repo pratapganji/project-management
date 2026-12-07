@@ -1,27 +1,58 @@
 
 
-QE Testing Request – SB User Consumption CVM Remediation – C167969S-154734
 
 
-Hi Team,
 
-The SB User Consumption CVM remediation changes have been completed and deployed to UAT.
 
-I have assigned Jira C167969S-154734 for QE validation.
 
-Please validate the application functionality, including the SB User Consumption processing and successful data load to the target table, and confirm that there is no functional impact from the CVM/dependency changes.
+
+
+
+
+Hi Sanket,
+
+The latest SB User Consumption CVM remediation changes have been completed and deployed to UAT.
+
+I have assigned the Jira to you for QE validation.
+
+Please validate the application functionality, including SB User Consumption processing, successful data load to the target table, JDBC connectivity, and restart CronJob functionality.
 
 Changes include:
 
-* Python/Docker image upgrade
-* Python dependency/CVM remediation
-* Java runtime setup required for JDBC
-* Olympus JDBC CVM remediation JAR update
+* Python 3.13 base image upgrade
+* JDK 21 remediation update
+* Olympus JDBC 3.0.21.CVM JAR update
+* Python dependency/CVM updates
+* OpenShift restart CronJob image upgrade
 
-Please provide QE sign-off once validation is completed.
+There
 
-Thanks,
-Pratap
+
+
+Title: SB User Consumption – CVM and Runtime Image Remediation
+
+Description:
+Remediate the latest CVM/security findings for the SB User Consumption application and update impacted runtime components.
+
+Changes include:
+
+* Upgrade Python 3.13 Miniconda base image to the latest approved image.
+* Upgrade the required JDK 21 package used by the Olympus JDBC integration.
+* Upgrade Olympus JDBC driver to 3.0.21.CVM.
+* Upgrade impacted Python dependencies to remediated versions.
+* Upgrade the OpenShift CLI image used by the restart CronJob from 4.18.31 to 4.18.45.
+
+No application business logic changes are included.
+
+Acceptance Criteria:
+
+* Application builds and deploys successfully in UAT.
+* SB User Consumption processing completes successfully.
+* Data is loaded successfully to the target table.
+* Olympus JDBC connectivity works successfully.
+* Restart CronJob executes successfully.
+* No functional regression after the dependency/runtime upgrades.
+* QE validation and sign-off completed.
 
 
 
