@@ -1,4 +1,26 @@
 
+
+CVM Remediation – SDM File Export API
+
+Reviewed and resolved the reported CVM vulnerabilities by upgrading affected dependencies, including:
+
+* Spring Boot and Spring Framework
+* Tomcat
+* Jackson and JSON
+* Bouncy Castle
+* Hibernate Validator
+* Logback
+* Apache HttpClient
+* JAXB and ASM
+
+Updated the Docker base image to comply with the 90-day policy. Maven build completed successfully, and the latest Snyk and Image Scanning gates are passing.
+
+
+
+
+
+
+
 SELECT m.PARTY_DTC_MAP_ID_SK
 FROM C167969RPC.OM_CATALOGUE_PARTY_DTC_MAP m
 WHERE ROWNUM = 1;
