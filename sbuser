@@ -1,5 +1,29 @@
 
 
+Short Description:
+OpenShift CronJob failing with ImagePullBackOff – OpenShift CLI image manifest not found
+
+Description:
+Sector: ICG
+Cluster name: namicgswd20u
+Project name: icg-isg-olympus-data-176352
+CronJob: restart-olympus-sb-user-consumption-pod
+
+We migrated the CronJob from the deprecated OpenShift CLI image to the new image path provided by the Container Operations team:
+
+docker-enterprise-prod-local.artifactrepository.citigroup.net/generic-gcs-infra-local/public/openshift:4.18.31
+
+After deployment in UAT, the CronJob pod is failing with ImagePullBackOff / ErrImagePull.
+
+Error:
+Failed to pull image .../generic-gcs-infra-local/public/openshift:4.18.31: manifest unknown: The named manifest is not known to the registry.
+
+The Artifactory location for 4.18.31 appears to contain the oc CLI binary rather than a Docker/container image manifest.
+
+Please confirm and provide the correct supported OpenShift CLI container image path that can be used directly in the Kubernetes CronJob image: field.
+
+
+
 
 Hi @Ba, Preethi1 [TECH NE] / @Ghule, Suraj Arjun [TECH NE],
 
