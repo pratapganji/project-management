@@ -1,5 +1,28 @@
 
 
+
+Hi @Ba, Preethi1 [TECH NE] / @Ghule, Suraj Arjun [TECH NE],
+
+Could you please confirm the correct Docker image path to use?
+
+The below path provided earlier does not appear to be a Docker image. It looks like an oc CLI download location:
+
+docker-enterprise-prod-local.artifactrepository.citigroup.net/generic-gcs-infra-local/public/openshift:4.18.31
+
+Artifactory location:
+https://www.artifactrepository.citigroup.net/ui/native/generic-gcs-infra-local/public/openshift/4.18.31/
+
+When we use this path in the CronJob, OpenShift fails with ImagePullBackOff / manifest unknown.
+
+Could you please provide the valid container image path that can be used directly in the CronJob image: field?
+
+Thanks,
+Pratap
+
+
+
+
+
 Title: SB User Consumption – CVM and Runtime Image Remediation
 
 Description:
