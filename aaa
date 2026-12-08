@@ -1,4 +1,14 @@
 
+
+Yesterday, I mainly worked on the CitiML to Data Catalog POC. I reviewed XPaths containing conditions, URLs, indexes, and other special characters, and validated how those full XPaths can be represented in the Catalogue. I also shared sample mappings with the team for review.
+
+Apart from that, the SDM File Export and SB User Consumption changes are completed and we received QE sign-off for both. We are planning to take both applications to Production on Wednesday.
+
+
+
+
+
+
 Hi Sanket,
 
 As discussed, we have corrected the column name in the SDM File Export application and deployed the changes to UAT. The API is now working as expected.
