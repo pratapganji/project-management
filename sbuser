@@ -1,4 +1,20 @@
 
+FROM docker-enterprise-prod.artifactrepository.citigroup.net/developersvcs-python-ai/miniconda-rhel8/py3.13:26.7.1_py3.13.15_2026120306
+
+# Install OpenShift CLI
+RUN source /env \
+    && curl --user ${ARTIFACTORY_USERNAME}:${ARTIFACTORY_API_KEY} \
+       --fail --insecure --location \
+       --output /usr/local/bin/oc \
+       "https://www.artifactrepository.citigroup.net/artifactory/generic-gcs-infra-local/public/openshift/4.18.31/oc" \
+    && chmod +x /usr/local/bin/oc \
+    && oc version --client
+
+RUN echo "checking java from base image" && which java || true && java -version || true
+
+
+
+
 
 FROM docker-enterprise-prod.artifactrepository.citigroup.net/developersvcs-python-ai/miniconda-rhel8/py3.13:26.7.1_py3.13.15_2026120306
 
