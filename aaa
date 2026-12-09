@@ -1,4 +1,19 @@
 
+Hi Team,
+
+We have deployed the new PARTY_DTC_MAP File Export API to Production.
+
+However, the required table C167969RPC.OM_CATALOGUE_PARTY_DTC_MAP is not yet available in Production.
+
+The API deployment is complete, but data extraction will work once the table is created and the required database access is available.
+
+Could you please confirm when the table will be available in Production?
+
+Thank you.
+
+
+
+
 Hi Raj, since Venkat has already completed the first round, I feel it would be more helpful to have someone with more interviewing experience conduct the second round and assess the candidate in greater depth. I haven’t conducted many technical interviews before and am not entirely comfortable leading one at this stage. Could you please check with Vali or another suitable team member? I’d be happy to join and support the interview if needed.
 
 
