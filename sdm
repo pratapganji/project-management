@@ -1,5 +1,26 @@
 
 
+Hi Team,
+
+The Spring upgrade for 176352.olympus-data.olympus-sdm-file-export-api has been completed and deployed to PROD.
+
+We have upgraded to:
+
+* Spring Boot: 4.1.3
+* Spring Framework: 7.0.11
+
+We have also verified the versions through the Maven dependency tree. Both versions meet the required upgrade criteria of Spring Boot 4+ and Spring Framework 7+.
+
+Thanks,
+Pratap
+
+
+
+
+
+
+
+
 CVM Remediation – SDM File Export API
 
 Reviewed and resolved the reported CVM vulnerabilities by upgrading affected dependencies, including:
