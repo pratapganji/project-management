@@ -1,4 +1,40 @@
 
+
+
+
+
+SB User Consumption CVM remediation changes have been deployed to PROD successfully. We updated the Olympus JDBC JAR along with the required Python dependency/CVM versions. I have also requested Vikranth to share the latest Black Duck scan findings so we can verify the CVM status after the PROD deployment.
+
+
+
+For the SDM File Export API, we have completed the CVM vulnerability remediation, including the Spring Boot and dependency upgrades. The new Party DTC Map Export API has also been deployed to production.
+
+Post-deployment verification and testing have been completed successfully. The changes are now available in PROD, and there are no pending issues from our side.
+
+
+CitiML to Data Catalog – Scrum Update:
+
+Code changes are ready to dynamically pick the dictionary name from the input Excel. However, the provided Excel does not contain a Dictionary column. Will discuss with Rupesh to clarify the requirement and finalize the approach.
+
+Additionally, the new RIO FID is facing authorization issues with the Dictionary POST API. Following up with the Data Catalog API team to resolve the issue.
+
+
+
+
+
+Hi Vikranth, we deployed the SB User Consumption changes to PROD yesterday. Could you please help share the latest Black Duck CVM scan/report so we can verify the current CVM status after the deployment?
+
+Thanks.
+
+
+
+
+
+
+
+
+
+
 Hi Team,
 
 We have deployed the new PARTY_DTC_MAP File Export API to Production.
