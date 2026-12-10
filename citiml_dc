@@ -1,5 +1,33 @@
 
 
+
+Hi Andrii / Team,
+
+We have verified that the RIO dictionary GET API is working successfully in UAT2 and can retrieve the existing dictionaries.
+
+However, the POST API to create CITIML_TEST_DICTIONARY is returning HTTP 403 Forbidden with the error EEMS_AUTH_403_NOT_AUTHORIZED (code 13000).
+
+We are using the UAT2 endpoint with env=prod.
+
+Please find attached the redacted cURL request and SoapUI response screenshots.
+
+Could you please verify whether our client ID has the required POST/create permissions under ISG/RIO, or whether any additional EEMS authorization configuration is pending?
+
+Thanks,
+Pratap
+
+
+
+
+
+
+
+
+
+
+
+
+
 For the CitiML to Data Catalog integration, we tested the updated Expanded XPath Excel containing 1,838 records. We successfully processed 1,420 XPaths, resulting in 544 concepts in Data Catalog. The remaining 418 records are currently unaccounted for. We are reviewing the existing filters and complex XPath expressions to identify why these records were excluded and determine how to accommodate them as concepts and attributes without skipping any records.
 
 
