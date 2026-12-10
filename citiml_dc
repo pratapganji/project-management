@@ -1,6 +1,28 @@
 
 
 
+curl --request POST \
+'https://qa.apac.isg.icgservices.citigroup.net/isg/internal/data-highway/dictionary-api/v1/ISG/RIO/CITIML_TEST_DICTIONARY?env=prod' \
+--header 'X-IBM-Client-Id: <REDACTED_CLIENT_ID>' \
+--header 'X-IBM-Client-Secret: <REDACTED>' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "dictionary": {
+    "releaseVersion": "v1",
+    "logicalName": "CITIML_TEST_DICTIONARY",
+    "physicalName": "CITIML_TEST_DICTIONARY",
+    "displayName": "CITIML_TEST_DICTIONARY",
+    "dictionaryType": "PHYSICAL",
+    "description": "CitiML XPath integration POC under RIO",
+    "concepts": {}
+  }
+}'
+
+
+
+
+
+
 Hi Andrii / Team,
 
 We have verified that the RIO dictionary GET API is working successfully in UAT2 and can retrieve the existing dictionaries.
