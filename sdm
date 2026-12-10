@@ -1,5 +1,23 @@
 
 
+
+{
+  "dictionary": {
+    "releaseVersion": "v1",
+    "logicalName": "CITIML_RIO_API_TEST_20261210",
+    "physicalName": "CITIML_RIO_API_TEST_20261210",
+    "displayName": "CITIML_RIO_API_TEST_20261210",
+    "dictionaryType": "PHYSICAL",
+    "description": "CitiML XPath integration POC under RIO",
+    "concepts": {}
+  }
+}
+
+
+
+
+
+
 Hi Team,
 
 The Spring upgrade for 176352.olympus-data.olympus-sdm-file-export-api has been completed and deployed to PROD.
