@@ -1,15 +1,12 @@
 
 
-$f = (Get-ChildItem *ca6bfdad* | Select-Object -First 1).FullName
-
-tar -tf $f | Select-String '\.jar$'
 
 
-for ($i=0; $i -lt $h.Count; $i++) { if ($h[$i].created_by -match 'COPY.*\.schema_browser/config/') { $i } }
+tar -xf $f home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar
 
+Get-FileHash home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar -Algorithm SHA256
 
-for ($i=0; $i -lt $h.Count; $i++) { if ($h[$i].created_by -match 'COPY.*\.schema_browser/config/') { $m.layers[$i] | Format-List } }
-
+(Get-FileHash home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar).Hash -eq (Get-FileHash C:\pg\PY\cvm\olympus-jdbc-driver-3.0.22.jar).Hash
 
 
 
