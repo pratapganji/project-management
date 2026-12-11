@@ -1,6 +1,9 @@
 
 
 
+$h[21..31] | Select-Object created_by | Format-List
+
+
 
 tar -xf $f home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar
 
