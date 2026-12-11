@@ -1,5 +1,15 @@
 
 
+$b = (Get-ChildItem *ecfebe72* | Select-Object -First 1).FullName
+
+(Get-FileHash $b).Hash -eq ($m.layers[7].digest -replace 'sha256:','')
+
+tar -tf $b | findstr /i /l /c:".jar" /c:"logback" /c:"jackson"
+
+
+
+
+
 
 
 for ($i=0; $i -lt 10; $i++) { "$i | $($m.layers[$i].digest) | $($m.layers[$i].size)" }
