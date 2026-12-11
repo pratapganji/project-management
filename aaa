@@ -3,6 +3,14 @@
 
 
 
+tar -xf $p home/eqcdrpt/venv_consumption/lib/python3.13/site-packages/org.jpype.jar
+
+
+jar tf home/eqcdrpt/venv_consumption/lib/python3.13/site-packages/org.jpype.jar | findstr /i "logback jackson"
+
+
+
+
 
 $p = (Get-ChildItem *aedebd03* | Select-Object -First 1).FullName
 
