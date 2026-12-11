@@ -1,5 +1,15 @@
 
 
+
+Hi Vikrant, we investigated the remaining CVM findings against the currently deployed PROD build 636.
+
+We extracted the Olympus JDBC 3.0.22 JAR directly from the PROD container image and verified its SHA-256 checksum. The embedded dependency metadata shows Logback Core and Classic 1.6.6 and Jackson Core 2.22.4, whereas Black Duck reports Logback 1.6.2, 1.6.3 and Jackson Core 2.22.2.
+
+Could you please share the exact component detection paths, match type, scan date and scanned artifact/build version for these three findings? This will help us identify the actual source of the reported vulnerabilities.
+
+
+
+
 $r = (Get-ChildItem *7667f1ed* | Select-Object -First 1).FullName
 
 (Get-FileHash $r).Hash -eq ($m.layers[0].digest -replace 'sha256:','')
