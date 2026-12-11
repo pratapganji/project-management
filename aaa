@@ -1,6 +1,28 @@
 
 
 
+cd $env:USERPROFILE\Downloads
+
+$m = Get-Content manifest.json -Raw | ConvertFrom-Json
+
+$c = Get-Content (Get-ChildItem *dd8def207* | Select-Object -First 1).FullName -Raw | ConvertFrom-Json
+
+$h = @($c.history | Where-Object { $_.empty_layer -ne $true })
+
+if ($h.Count -eq $m.layers.Count) {
+    for ($i=0; $i -lt $h.Count; $i++) {
+        if ($h[$i].created_by -match 'COPY.*\.schema_browser/config/') {
+            $m.layers[$i] | Format-List
+        }
+    }
+} else {
+    Write-Host "Layer count mismatch"
+}
+
+
+
+
+
 
 oc exec -n icg-isg-olympus-data-176352 olympus-sb-user-consumption-8598978c5f-vvhbs -- sha256sum /home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar
 
