@@ -5,7 +5,9 @@ cd $env:USERPROFILE\Downloads
 
 $m = Get-Content manifest.json -Raw | ConvertFrom-Json
 
-$c = Get-Content (Get-ChildItem *dd8def207* | Select-Object -First 1).FullName -Raw | ConvertFrom-Json
+$raw = Get-Content (Get-ChildItem *dd8def207* | Select-Object -First 1).FullName -Raw
+
+$c = ($raw -creplace '"MAINTAINER"\s*:', '"MAINTAINER_UPPERCASE":') | ConvertFrom-Json -ErrorAction Stop
 
 $h = @($c.history | Where-Object { $_.empty_layer -ne $true })
 
@@ -18,6 +20,11 @@ if ($h.Count -eq $m.layers.Count) {
 } else {
     Write-Host "Layer count mismatch"
 }
+
+
+
+
+
 
 
 
