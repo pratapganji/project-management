@@ -1,5 +1,16 @@
 
 
+
+
+
+New-Item -ItemType Directory -Path layer29_check
+
+tar -xf $q -C layer29_check home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar
+
+(Get-FileHash layer29_check/home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar).Hash -eq (Get-FileHash C:\pg\PY\cvm\olympus-jdbc-driver-3.0.22.jar).Hash
+
+
+
 $n = (Get-ChildItem *10c3b525* | Select-Object -First 1).FullName
 
 (Get-FileHash $n).Hash -eq ($m.layers[15].digest -replace 'sha256:','')
