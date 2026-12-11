@@ -1,4 +1,15 @@
 
+for ($i=0; $i -lt $h.Count; $i++) { if ($h[$i].created_by -match 'COPY.*\.schema_browser/config/') { $i } }
+
+
+for ($i=0; $i -lt $h.Count; $i++) { if ($h[$i].created_by -match 'COPY.*\.schema_browser/config/') { $m.layers[$i] | Format-List } }
+
+
+
+
+
+
+
 
 
 cd $env:USERPROFILE\Downloads
