@@ -2,6 +2,10 @@
 
 
 
+for ($i=0; $i -lt 10; $i++) { "$i | $($m.layers[$i].digest) | $($m.layers[$i].size)" }
+
+
+
 
 New-Item -ItemType Directory -Path layer29_check
 
