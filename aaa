@@ -1,5 +1,17 @@
 
 
+
+
+
+
+$p = (Get-ChildItem *aedebd03* | Select-Object -First 1).FullName
+
+(Get-FileHash $p).Hash -eq ($m.layers[31].digest -replace 'sha256:','')
+
+tar -tf $p | findstr /i /l /c:".jar" /c:"logback" /c:"jackson"
+
+
+
 (Get-FileHash $f).Hash -eq ($m.layers[20].digest -replace 'sha256:','')
 
 
