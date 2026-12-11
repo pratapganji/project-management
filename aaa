@@ -1,4 +1,10 @@
 
+
+$f = (Get-ChildItem *ca6bfdad* | Select-Object -First 1).FullName
+
+tar -tf $f | Select-String '\.jar$'
+
+
 for ($i=0; $i -lt $h.Count; $i++) { if ($h[$i].created_by -match 'COPY.*\.schema_browser/config/') { $i } }
 
 
