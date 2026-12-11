@@ -1,11 +1,9 @@
 
 
-$b = (Get-ChildItem *ecfebe72* | Select-Object -First 1).FullName
+$r = (Get-ChildItem *7667f1ed* | Select-Object -First 1).FullName
 
-(Get-FileHash $b).Hash -eq ($m.layers[7].digest -replace 'sha256:','')
-
-tar -tf $b | findstr /i /l /c:".jar" /c:"logback" /c:"jackson"
-
+(Get-FileHash $r).Hash -eq ($m.layers[0].digest -replace 'sha256:','')
+tar -tf $r | findstr /i /l /c:".jar" /c:"logback" /c:"jackson"
 
 
 
