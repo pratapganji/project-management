@@ -2,6 +2,10 @@
 
 
 
+oc exec -n icg-isg-olympus-data-176352 olympus-sb-user-consumption-8598978c5f-vvhbs -- sha256sum /home/eqcdrpt/.schema_browser/config/olympus-jdbc-driver-3.0.22.jar
+
+
+
 
 SB User Consumption CVM remediation changes have been deployed to PROD successfully. We updated the Olympus JDBC JAR along with the required Python dependency/CVM versions. I have also requested Vikranth to share the latest Black Duck scan findings so we can verify the CVM status after the PROD deployment.
 
