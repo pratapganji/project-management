@@ -3,6 +3,10 @@
 
 
 
+for ($i=0; $i -lt 32; $i++) { "$i | $($m.layers[$i].size) | $($h[$i].created_by)" }
+
+
+
 tar -xf $p home/eqcdrpt/venv_consumption/lib/python3.13/site-packages/org.jpype.jar
 
 
