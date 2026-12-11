@@ -1,5 +1,11 @@
 
 
+(Get-FileHash $f).Hash -eq ($m.layers[20].digest -replace 'sha256:','')
+
+
+(Get-FileHash manifest.json).Hash
+
+
 
 $h[21..31] | Select-Object created_by | Format-List
 
