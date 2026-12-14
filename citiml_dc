@@ -1,5 +1,32 @@
 
 
+Fix the HTTP 400 Data Catalog schema validation error in publishCollectionsAttributesFromExcel().
+
+Current error: /dictionary/concepts contains properties that are not defined in the schema. The API is rejecting Collection paths used as concept keys.
+
+Apply these XPath normalization rules from the technical requirements:
+
+* text() → text{}
+* \ → .
+* / within a token → .
+* ( → { and ) → }
+* " → '
+* Remove unnecessary spaces.
+* Apply the specified special cleanup for * and -- only where required.
+
+First inspect the existing working addFieldSpecToConcepts() implementation and the Data Catalog API schema. Normalize concept keys and attribute names only as required by that schema. Preserve the original Excel Collection and Attribute values wherever supported.
+
+Use CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
+
+Keep all existing Oracle, authentication, and API integration logic unchanged.
+
+Make minimal changes, compile, and report results. Do not call the publishing API.
+
+
+
+
+
+
 
 In publishCollectionsAttributesFromExcel(), skip rows where Collection or Attribute is blank instead of throwing BadRequestException.
 
