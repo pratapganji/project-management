@@ -1,5 +1,40 @@
 
 
+
+Keep the existing move-xpath-to-dc-from-excel API and its logic completely unchanged.
+
+Create a separate POST API:
+
+/api/v1/catalogue/publish-collections-attributes-from-excel
+
+Use the same collection and env query parameters as the existing API. No request body.
+
+Read CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx from src/main/resources, worksheet Xpaths.
+
+Read columns by header name:
+
+* Dictionary
+* Collection
+* Attribute
+
+Use the Collection column directly as the concept name and the Attribute column directly as the attribute name. Preserve both exactly as provided, including special characters.
+
+Group attributes under their respective collections. Do not use any XPath splitting, sanitization, or transformation methods.
+
+Use the collection query parameter as the dictionary name and verify it matches the Excel Dictionary value.
+
+Reuse DictionaryCreateRequest, the existing payload structure, createDirectory(), authentication, and Data Catalog configuration.
+
+Keep the original API and all unrelated code unchanged.
+
+Make only necessary changes and compile. Do not execute the publishing API.
+
+
+
+
+
+
+
 Verify our existing Excel preview and publishing implementation on the current branch.
 
 1. Confirm it reads only CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
