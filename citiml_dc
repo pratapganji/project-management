@@ -1,6 +1,17 @@
 
 
 
+In publishCollectionsAttributesFromExcel(), skip rows where Collection or Attribute is blank instead of throwing BadRequestException.
+
+Keep all rows containing both values. Preserve Collection and Attribute exactly as supplied in Excel.
+
+Do not change any other API, logic, or configuration. Compile and report the result. Do not call the publishing API.
+
+
+
+
+
+
 Keep the existing move-xpath-to-dc-from-excel API and its logic completely unchanged.
 
 Create a separate POST API:
