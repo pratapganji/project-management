@@ -1,4 +1,20 @@
 
+
+Keep the existing Excel parser and publishing code unchanged except where necessary.
+
+Read all rows from CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
+
+Use the Collection and Attribute columns exactly as provided, without splitting, sanitizing, or renaming.
+
+Group attributes under their respective collections. Do not add any new duplicate-checking logic.
+
+Keep existing basic validation. Show the total rows, collections, and attributes in the preview.
+
+Compile the code and report the result. Do not call the publishing API.
+
+
+
+
 Review the existing Spring Boot Java 17 Excel parser and Data Catalog publishing implementation.
 
 Excel file: CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx
