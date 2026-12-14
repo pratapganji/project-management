@@ -1,5 +1,21 @@
 
 
+
+return value.trim()
+    .replace("text()", "text{}")
+    .replace("\\", ".")
+    // "/" -> "." only within a token
+    .replace("(", "{")
+    .replace(")", "}")
+    .replace("\"", "'")
+    .replace("*", ".")
+    .replace("-->", "/")
+    .replaceAll("\\s+", "");
+
+
+
+
+
 Make minimal changes to the existing publishCollectionsAttributesFromExcel() method to fix the Data Catalog HTTP 400 schema validation error.
 
 Apply these XPath normalization rules to Collection-derived concept paths:
