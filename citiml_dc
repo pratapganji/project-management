@@ -1,5 +1,28 @@
 
 
+Earlier, we implemented Excel preview and publishing using XpathWorkbookParser.java, CatalogueFieldSpecController.java, and CatalogueFieldSpecServiceImpl.java.
+
+The current code appears to be an older version.
+
+1. Check Git status, reflog, stash, and IntelliJ Local History to locate our previous implementation.
+2. Recover the previous working changes if available. Do not reset the branch or overwrite existing work.
+3. We only need CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
+4. Read Collection and Attribute exactly as provided, group attributes under their collections, and reuse the existing Data Catalog integration.
+5. Ignore CITIML_TRADE_CASHFLOW_TEST1_EXCLUDED_XPATHS.xlsx and any Python file generation.
+6. Preserve Oracle, NGC, authentication, and unrelated functionality.
+
+First report what can be recovered. Do not modify files or call the publishing API yet.
+
+Keep the response short.
+
+
+
+
+
+
+
+
+
 Keep the existing Excel parser and publishing code unchanged except where necessary.
 
 Read all rows from CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
