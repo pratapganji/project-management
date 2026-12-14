@@ -1,26 +1,24 @@
 
 
-Fix the HTTP 400 Data Catalog schema validation error in publishCollectionsAttributesFromExcel().
+Make minimal changes to the existing publishCollectionsAttributesFromExcel() method to fix the Data Catalog HTTP 400 schema validation error.
 
-Current error: /dictionary/concepts contains properties that are not defined in the schema. The API is rejecting Collection paths used as concept keys.
+Apply these XPath normalization rules to Collection-derived concept paths:
 
-Apply these XPath normalization rules from the technical requirements:
+1. text() → text{}
+2. \ → .
+3. / within a token → .
+4. ( → { and ) → }
+5. " → '
+6. Remove unnecessary spaces.
+7. Apply the email’s additional cleanup rules: replace * with . and -- with /.
 
-* text() → text{}
-* \ → .
-* / within a token → .
-* ( → { and ) → }
-* " → '
-* Remove unnecessary spaces.
-* Apply the specified special cleanup for * and -- only where required.
+Use the existing addFieldSpecToConcepts() implementation as a reference for valid Data Catalog concept keys and physical names.
 
-First inspect the existing working addFieldSpecToConcepts() implementation and the Data Catalog API schema. Normalize concept keys and attribute names only as required by that schema. Preserve the original Excel Collection and Attribute values wherever supported.
+Keep Excel Attribute values unchanged. Preserve the Collection hierarchy and avoid invalid /dictionary/concepts keys.
 
-Use CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
+Do not change the existing endpoint, Excel reading, dictionary creation integration, authentication, or other working code.
 
-Keep all existing Oracle, authentication, and API integration logic unchanged.
-
-Make minimal changes, compile, and report results. Do not call the publishing API.
+Make only necessary changes, run Maven compilation, and show the changes. Do not call the publishing API.
 
 
 
