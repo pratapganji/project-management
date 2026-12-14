@@ -1,39 +1,47 @@
 
+Review the existing Spring Boot Java 17 Excel parser and Data Catalog publishing implementation.
 
-Review the existing Java 17 Spring Boot CitiML-to-Data Catalog application.
+Excel file: CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx
 
-Implement two new endpoints in the existing CatalogueFieldSpecController:
+Worksheet: Xpaths
 
-* Excel preview API: accept an XLSX upload and return validation results, collection/attribute counts, and sample payload without publishing.
-* Excel publish API: accept the XLSX upload and explicitly verified target environment, validate the entire workbook, and publish only after all checks pass.
+Columns:
 
-Reuse the existing service, DictionaryCreateRequest, RestClient configuration, authentication, and createDirectory().
+* A: XPath
+* B: Business
+* C: Provider
+* D: Dictionary
+* E: Collection
+* F: Attribute
 
-Excel worksheet: Xpaths
+The Excel file is already preprocessed. Collection and Attribute contain the final values required for Data Catalog.
 
-Required headers: XPath, Business, Provider, Dictionary, Collection, Attribute.
+Requirements:
 
-Read headers dynamically using Apache POI.
+1. Read all populated data rows from the Excel worksheet.
+2. Use the Dictionary value from column D as the dictionary name.
+3. Use Collection from column E to create concepts.
+4. Add Attribute from column F under its corresponding concept.
+5. Preserve Collection and Attribute values exactly as provided, including special characters, brackets, namespaces, predicates, and text{}.
+6. Do not split, sanitize, rename, or reconstruct Collection or Attribute values.
+7. Reuse the existing XpathWorkbookParser.java, DictionaryCreateRequest, CatalogueFieldSpecServiceImpl, and publishing integration.
+8. Keep existing validation logic unchanged.
+9. Keep the existing preview and publish APIs.
+10. Do not introduce new duplicate-row filtering, additional validation rules, or unit test cases.
+11. Do not modify Oracle, NGC, authentication, environment configuration, or unrelated application code.
+12. Do not call the publishing API.
 
-Validate Business = ISG, Provider = RIO, and one consistent dictionary name.
+Important:
 
-Group rows by exact Collection value and nest the exact Attribute values within each concept. Deduplicate identical collection/attribute pairs.
+Read the existing implementation first. If it already meets these requirements, do not make unnecessary changes.
 
-Do not split, normalize, or sanitize preprocessed Collection or Attribute values.
+Run Maven compilation to check for compilation errors. Report the actual result.
 
-Preserve the existing dictionary/concept/attribute serialization structure.
+Show only the necessary code changes and a brief explanation of what was changed.
 
-Do not modify the existing Oracle, direct-XPath, or Excel publishing methods.
 
-Make preview strictly read-only. Do not default write operations to PROD.
 
-Before publishing, check whether the target dictionary already exists. Do not overwrite or attempt to merge it unless the supported API update behavior is verified.
 
-Do not log secrets or complete payloads.
-
-Add unit tests, then show exact files changed, code differences, and actual Maven test results. Do not claim tests passed unless executed.
-
-First inspect the existing classes and implement minimal changes only.
 
 
 
