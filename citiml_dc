@@ -1,5 +1,49 @@
 
 
+Review the existing Java 17 Spring Boot CitiML-to-Data Catalog application.
+
+Implement two new endpoints in the existing CatalogueFieldSpecController:
+
+* Excel preview API: accept an XLSX upload and return validation results, collection/attribute counts, and sample payload without publishing.
+* Excel publish API: accept the XLSX upload and explicitly verified target environment, validate the entire workbook, and publish only after all checks pass.
+
+Reuse the existing service, DictionaryCreateRequest, RestClient configuration, authentication, and createDirectory().
+
+Excel worksheet: Xpaths
+
+Required headers: XPath, Business, Provider, Dictionary, Collection, Attribute.
+
+Read headers dynamically using Apache POI.
+
+Validate Business = ISG, Provider = RIO, and one consistent dictionary name.
+
+Group rows by exact Collection value and nest the exact Attribute values within each concept. Deduplicate identical collection/attribute pairs.
+
+Do not split, normalize, or sanitize preprocessed Collection or Attribute values.
+
+Preserve the existing dictionary/concept/attribute serialization structure.
+
+Do not modify the existing Oracle, direct-XPath, or Excel publishing methods.
+
+Make preview strictly read-only. Do not default write operations to PROD.
+
+Before publishing, check whether the target dictionary already exists. Do not overwrite or attempt to merge it unless the supported API update behavior is verified.
+
+Do not log secrets or complete payloads.
+
+Add unit tests, then show exact files changed, code differences, and actual Maven test results. Do not claim tests passed unless executed.
+
+First inspect the existing classes and implement minimal changes only.
+
+
+
+
+
+
+
+
+
+
 
 curl --request POST \
 'https://qa.apac.isg.icgservices.citigroup.net/isg/internal/data-highway/dictionary-api/v1/ISG/RIO/CITIML_TEST_DICTIONARY?env=prod' \
