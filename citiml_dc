@@ -1,5 +1,22 @@
 
 
+Verify our existing Excel preview and publishing implementation on the current branch.
+
+1. Confirm it reads only CITIML_TRADE_CASHFLOW_TEST1_XPATH_OUTPUT.xlsx, worksheet Xpaths.
+2. Confirm Collection and Attribute are used exactly as provided, with attributes grouped under their collections.
+3. Confirm preview makes no publishing calls.
+4. Confirm publishing requires an explicit environment.
+5. Run Maven compilation.
+6. Report any issues without modifying code.
+
+Do not change files or call the publishing API. Keep the response short.
+
+
+
+
+
+
+
 Earlier, we implemented Excel preview and publishing using XpathWorkbookParser.java, CatalogueFieldSpecController.java, and CatalogueFieldSpecServiceImpl.java.
 
 The current code appears to be an older version.
