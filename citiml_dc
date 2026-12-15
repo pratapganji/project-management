@@ -1,5 +1,61 @@
 
 
+Hi Raj and Team,
+
+Regarding API readiness for publishing CitiML attribute lineage, we have completed the initial POC implementation and validation in the UAT2 environment.
+
+1. Attribute Lineage API – UAT2 POC
+
+I have implemented an Excel-driven API in our CitiML-to-Data Catalog Spring Boot application. The API reads source (FROM) and target (TO) dictionary, concept, and attribute details from an Excel sheet and uses the Data Catalog attributes-symlinks/create API to publish lineage relationships.
+
+We tested two scenarios using Lineage_sample.xlsx:
+
+* RIO → RIO: Attribute-level lineage between two collections within CITIML_TRADE_CASHFLOW_TEST1. The relationship was created successfully and verified as Active in MetaManager.
+* RIO → Olympus: Attribute-level lineage for citimlMarginType between RIO and Olympus. The API identified that the relationship already existed, and we verified the existing relationship as Active in MetaManager.
+
+The latest API response processed two mappings: 1 successful creation and 1 existing/duplicate relationship. Both relationships are visible as Active in MetaManager.
+
+2. CitiML XPath Dictionary Publishing
+
+Separately, I implemented an API to consume the XPath output Excel prepared by Rupesh and publish the collections and attributes into Data Catalog.
+
+For the sample RIO dictionary CITIML_TRADE_CASHFLOW_TEST1, the API successfully published:
+
+* 646 collections/concepts
+* 1,730 attributes
+
+The EEMS authentication issue encountered during the initial integration was also resolved for the tested environment.
+
+3. UAT and Production Readiness
+
+The Excel-driven attribute-lineage API has been validated at POC level using UAT2 with the logical Data Catalog environment set to PROD.
+
+Production deployment, access verification, and end-to-end execution through the physical production endpoint are still to be confirmed.
+
+For broader integration, the API can consume an Excel containing approved FROM and TO concept/attribute mappings, avoiding the need to manually create each lineage relationship in MetaManager.
+
+Please confirm whether this Excel-based source-to-target mapping approach aligns with the expected lineage publishing requirement, or whether additional mapping details or functionality are expected.
+
+I have attached the sample Excel and screenshots of the API responses and Active relationships in MetaManager for reference.
+
+Thanks,
+Pratap
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 GET /isg/internal/data-highway/dictionary-api/v1/ISG/RIO/CITIML_TRADE_CASHFLOW_TEST1/current?env=PROD
