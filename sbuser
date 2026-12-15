@@ -1,4 +1,71 @@
 
+App 176352 – Black Duck CVM dependency version discrepancy in deployed PROD build – Olympus SB User Consumption
+
+
+AppID / CSI: 176352
+
+Application Name: Olympus SB User Consumption
+
+Environment: PROD
+
+Scanning Tool/Type: Black Duck / CVM
+
+Repository URL:
+https://github.com/CitiInternalLS9/176352.olympus-data.olympus-sb-user-consumption
+
+Deployed Build: 636-7bbb367-release-cvm-pg16424
+
+Build ID: 6435398d-1e85-4756-958e-199202997b7b
+
+Deployment Execution ID: 119
+
+Production Deployment Date: December 9, 2026
+
+Problem Description:
+
+We are observing CVM findings for the following dependency versions despite deploying an updated Olympus JDBC driver in production:
+
+* Logback – 1.6.2
+* Logback – 1.6.3
+* Jackson Core – 2.22.2
+
+We performed a detailed investigation of the currently deployed production container image, application source code, build configuration and packaged dependencies.
+
+The application is Python-based and uses LightSpeed for Python and container image builds. Maven is not part of the configured application build workflow.
+
+Verification performed:
+
+* Verified the deployed PROD container image against the JFrog image manifest using SHA-256 checksum.
+* Extracted olympus-jdbc-driver-3.0.22.jar directly from production container image layers 20 and 29.
+* Verified that both extracted JAR checksums match the updated JDBC JAR.
+* Verified the embedded Maven dependency metadata, which contains Logback Core and Classic 1.6.6 and Jackson Core and Databind 2.22.4.
+* Reviewed Python source code, requirements.txt, Dockerfile and pipeline.yaml. No direct declaration of the reported vulnerable versions was identified in the active application build configuration.
+* Inspected the Python dependency installation, JPype JAR, JDK installation, NGC client libraries and major inherited base image layers.
+* Verified successful application execution in production following deployment.
+
+Despite these verifications, the reported CVM dependency versions do not match the versions identified within the deployed JDBC artifact.
+
+Support Required:
+
+Please investigate and provide the following details:
+
+1. Exact file path or artifact from which each reported vulnerable component is detected.
+2. Black Duck component identification method and match type.
+3. Scan date, scanned build version and artifact details associated with the CVM findings.
+4. Confirmation whether the findings originate from source-code scanning, Maven dependency detection, container image scanning or a historical scan.
+5. Confirmation whether the latest deployed production build has been scanned and reflected in the CVM dashboard.
+
+Please assist in identifying the actual source of these dependency findings so that we can determine the appropriate remediation.
+
+Supporting verification screenshots are attached.
+
+
+
+
+
+
+
+
 FROM docker-enterprise-prod.artifactrepository.citigroup.net/developersvcs-python-ai/miniconda-rhel8/py3.13:26.7.1_py3.13.15_2026120306
 
 # Install OpenShift CLI
