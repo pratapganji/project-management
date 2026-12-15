@@ -1,6 +1,13 @@
 
 
 
+
+GET /isg/internal/data-highway/dictionary-api/v1/ISG/RIO/CITIML_TRADE_CASHFLOW_TEST1/current?env=PROD
+
+
+
+
+
 MappingID	FromBusiness	FromProvider	FromDictionary	FromConcept	FromAttribute	ToBusiness	ToProvider	ToDictionary	ToConcept	ToAttribute	Relation	Cardinality	Transformation	ReasonType	ReasonComment	Approved	Verified
 POC-01	ISG	RIO	CITIML_TRADE_CASHFLOW_TEST1	SOURCE_CONCEPT_1	SOURCE_ATTRIBUTE_1	ISG	Olympus	TARGET_DICTIONARY	TARGET_CONCEPT_1	TARGET_ATTRIBUTE_1	LINEAGE	ANY	DIRECT	Other	RIO to Olympus attribute lineage	NO	NOT_VERIFIED
 POC-02	ISG	RIO	CITIML_TRADE_CASHFLOW_TEST1	SOURCE_CONCEPT_2	SOURCE_ATTRIBUTE_2	ISG	Olympus	TARGET_DICTIONARY	TARGET_CONCEPT_2	TARGET_ATTRIBUTE_2	LINEAGE	ANY	DIRECT	Other	RIO to Olympus cross-collection lineage	NO	NOT_VERIFIED
