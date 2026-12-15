@@ -1,5 +1,17 @@
 
 
+Hi Team,
+
+I have prepared and attached a sample Excel template with the proposed FROM and TO dictionary, concept, and attribute columns for CitiML/CitiFIX attribute-to-attribute lineage creation through the Data Catalog API.
+
+Please review the Excel format and suggest any changes or additional fields required to meet the lineage mapping requirements.
+
+
+
+
+
+
+
 Hi Raj and Team,
 
 Regarding API readiness for publishing CitiML attribute lineage, we have completed the initial POC implementation and validation in the UAT2 environment.
