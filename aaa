@@ -1,4 +1,44 @@
 
+
+Hi Geeta,
+
+We recently upgraded the Olympus JDBC driver to 3.0.22 and updated the CVM-related Python dependencies for Olympus SB User Consumption (App ID: 176352). The changes were successfully deployed to PROD.
+
+However, Black Duck continues to report the following dependency versions:
+
+* Logback 1.6.2
+* Logback 1.6.3
+* Jackson Core 2.22.2
+
+We extracted the JDBC JAR directly from the PROD container image in Artifactory, validated its SHA-256 checksum and confirmed the following embedded dependency versions:
+
+* Logback Classic: 1.6.6
+* Logback Core: 1.6.6
+* Jackson Core: 2.22.4
+
+We also reviewed the application code, build configuration and relevant container image layers but did not identify the reported versions in the inspected components.
+
+Build details:
+
+* App ID: 176352
+* Build version: 636-7bbb367-release-cvm-pg16424
+* Loki Build ID: 6b1849c4fe00f3d5e46ef2ab
+* Build date: December 8, 2026
+
+We were unable to locate the Black Duck Trans ID in the available LightSpeed pipeline logs.
+
+Could you please help trace the corresponding scan transaction using the Loki Build ID and confirm the exact component detection paths, scanned artifact version and scan date? This will help us identify the actual source of these findings and proceed with the appropriate remediation.
+
+
+
+
+
+
+
+
+
+
+
 Hi [Lead Name], Photon has informed us today that we are required to take three mandatory days off in December due to Citi’s internal request. Given the short notice, I have planned my vacation for December 18, 21, and 22. Could you please confirm if I can proceed with these dates and send the OOO notification email?
 
 
