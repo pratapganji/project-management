@@ -1,5 +1,15 @@
 
 
+We have successfully uploaded 15 CitiML-to-Olympus lineage records in UAT, excluding the two records as discussed.
+During the bulk upload, we encountered validation errors because MetaManager expects logical identifiers rather than the physical and display names shown in the Data Catalog. I updated the Excel file accordingly, and all 15 records were successfully processed with zero failures.
+Please find the updated Excel file and upload screenshot attached for reference.
+
+
+
+
+
+
+
 Hi Team,
 We have successfully uploaded 15 CitiML-to-Olympus lineage records in UAT, excluding the two records as discussed.
 During the upload, we encountered validation errors due to collection and attribute naming mismatches. I corrected the Excel file accordingly, and all 15 records were processed successfully with zero failures.
