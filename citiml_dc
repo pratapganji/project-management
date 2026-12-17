@@ -1,5 +1,31 @@
 
 
+Hi Rupesh,
+
+I have prepared the Excel file required for the CitiML-to-Olympus attribute-level lineage bulk upload using the MetaManager template.
+
+Please review the ATTRIBUTE TO ATTRIBUTE REL and LOGIC MAPPING worksheets, verify the source and target mappings, derivation types, and lineage reasons, and update any additional information in the other worksheets wherever applicable.
+
+Instead of creating each lineage relationship manually, we can use the Bulk Upload option in MetaManager to upload all records at once using this Excel file.
+
+I tested the file through the upload validation, and all 17 records passed successfully, as shown in the attached screenshot. I have not clicked Process Upload or committed any records.
+
+Please validate the Excel contents, make any necessary corrections, and proceed with the upload testing accordingly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Hi Team,
 
 I have prepared and attached a sample Excel template with the proposed FROM and TO dictionary, concept, and attribute columns for CitiML/CitiFIX attribute-to-attribute lineage creation through the Data Catalog API.
