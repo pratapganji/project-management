@@ -1,5 +1,20 @@
 
 
+Hi Team,
+As discussed in today's call, I have implemented the following APIs for CitiML-to-Olympus attribute-level lineage automation:
+/generate-lineage-excel – Generates a consolidated lineage Excel by matching the full XPaths between the CitiML Data Catalog dictionary Excel and the Olympus XSD mapping Excel, populating the FROM and TO collection and attribute details.
+/publish-lineage-from-excel – Reads the lineage Excel and publishes attribute-to-attribute relationships to the Data Catalog through the API.
+I have generated the consolidated lineage Excel for the CITIML_TRADE dictionary and am sharing it here for reference. Unmatched XPaths are captured in a separate Excel file for further review.
+Pending: Fetching and populating the TO dictionary (Flow Name) from the Oracle Object Alias table, extending the generation to other dictionaries, and completing end-to-end API validation.
+
+
+
+
+
+
+
+
+
 We have successfully uploaded 15 CitiML-to-Olympus lineage records in UAT, excluding the two records as discussed.
 During the bulk upload, we encountered validation errors because MetaManager expects logical identifiers rather than the physical and display names shown in the Data Catalog. I updated the Excel file accordingly, and all 15 records were successfully processed with zero failures.
 Please find the updated Excel file and upload screenshot attached for reference.
