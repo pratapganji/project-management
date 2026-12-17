@@ -1,5 +1,24 @@
 
 
+Subject: CitiML-to-Olympus Lineage – Bulk Upload Excel for Review and Testing
+Hi Rupesh,
+I have prepared the Excel file required for CitiML-to-Olympus attribute-level lineage creation using the MetaManager bulk upload template.
+Please review the ATTRIBUTE TO ATTRIBUTE REL and LOGIC MAPPING (Lineage Only) worksheets, validate the source and target mappings, derivation types, and lineage reasons, and populate any additional information in the other worksheets wherever applicable.
+Instead of creating each lineage relationship manually, we can use the Bulk Upload functionality in MetaManager to upload all records at once.
+I validated the prepared Excel file through MetaManager, and all 17 records passed the upload validation successfully, as shown in the attached screenshot. I have not clicked Process Upload or committed any records.
+Please review the attached Excel file, make any necessary corrections, and proceed with further upload testing accordingly.
+Thanks & Regards,
+Pratap Ganji
+
+
+
+
+
+
+
+
+
+
 Hi Rupesh,
 
 I have prepared the Excel file required for the CitiML-to-Olympus attribute-level lineage bulk upload using the MetaManager template.
