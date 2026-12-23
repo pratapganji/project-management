@@ -1,71 +1,14 @@
 
+We reviewed the attached Black Duck screenshot and noticed the following:
 
-Hi Team,
-As discussed in today's call, I have implemented the following APIs for CitiML-to-Olympus attribute-level lineage automation:
-/generate-lineage-excel – Generates a consolidated lineage Excel by matching the full XPaths between the CitiML Data Catalog dictionary Excel and the Olympus XSD mapping Excel, populating the FROM and TO collection and attribute details.
-/publish-lineage-from-excel – Reads the lineage Excel and publishes attribute-to-attribute relationships to the Data Catalog through the API.
-I have generated the consolidated lineage Excel for the CITIML_TRADE dictionary and am sharing it here for reference. Unmatched XPaths are captured in a separate Excel file for further review.
-Pending: Fetching and populating the TO dictionary (Flow Name) from the Oracle Object Alias table, extending the generation to other dictionaries, and completing end-to-end API validation.
+• Logback 1.6.2: 12 matches with a 32% match score.
+• Logback 1.6.3: 1 match with a 52% match score.
 
+We extracted the Olympus JDBC 3.0.22 JAR directly from the deployed PROD container image, validated its SHA-256 checksum and confirmed that the embedded Logback Core and Classic versions are 1.6.6.
 
+Could you please share the exact file paths and matched files for Logback 1.6.2 and 1.6.3 by clicking on the respective matches under the Source column in Black Duck?
 
-
-
-
-
-
-
-We have successfully uploaded 15 CitiML-to-Olympus lineage records in UAT, excluding the two records as discussed.
-During the bulk upload, we encountered validation errors because MetaManager expects logical identifiers rather than the physical and display names shown in the Data Catalog. I updated the Excel file accordingly, and all 15 records were successfully processed with zero failures.
-Please find the updated Excel file and upload screenshot attached for reference.
-
-
-
-
-
-
-
-Hi Team,
-We have successfully uploaded 15 CitiML-to-Olympus lineage records in UAT, excluding the two records as discussed.
-During the upload, we encountered validation errors due to collection and attribute naming mismatches. I corrected the Excel file accordingly, and all 15 records were processed successfully with zero failures.
-Please find the updated Excel file and screenshot attached for reference.
-Thanks,
-Pratap
-
-
-
-
-
-
-
-Hi Geeta,
-
-We recently upgraded the Olympus JDBC driver to 3.0.22 and updated the CVM-related Python dependencies for Olympus SB User Consumption (App ID: 176352). The changes were successfully deployed to PROD.
-
-However, Black Duck continues to report the following dependency versions:
-
-* Logback 1.6.2
-* Logback 1.6.3
-* Jackson Core 2.22.2
-
-We extracted the JDBC JAR directly from the PROD container image in Artifactory, validated its SHA-256 checksum and confirmed the following embedded dependency versions:
-
-* Logback Classic: 1.6.6
-* Logback Core: 1.6.6
-* Jackson Core: 2.22.4
-
-We also reviewed the application code, build configuration and relevant container image layers but did not identify the reported versions in the inspected components.
-
-Build details:
-
-* App ID: 176352
-* Build version: 636-7bbb367-release-cvm-pg16424
-* Loki Build ID: 6b1849c4fe00f3d5e46ef2ab
-* Build date: December 8, 2026
-
-We were unable to locate the Black Duck Trans ID in the available LightSpeed pipeline logs.
-
-Could you please help trace the corresponding scan transaction using the Loki Build ID and confirm the exact component detection paths, scanned artifact version and scan date? This will help us identify the actual source of these findings and proceed with the appropriate remediation.
+This will help us identify the actual source of these findings and determine the appropriate remediation before rebuilding and redeploying the application.
 
 
 
@@ -77,18 +20,7 @@ Could you please help trace the corresponding scan transaction using the Loki Bu
 
 
 
-Hi [Lead Name], Photon has informed us today that we are required to take three mandatory days off in December due to Citi’s internal request. Given the short notice, I have planned my vacation for December 18, 21, and 22. Could you please confirm if I can proceed with these dates and send the OOO notification email?
 
-
-
-
-
-
-
-
-
-
-Hello Team,
 
 I will be out of office on December 18, 21, and 22 as part of the mandatory time off requested by Citi and communicated by Photon.
 
@@ -98,13 +30,6 @@ Regards,
 Pratap
 
 
-
-
-Hi Vikrant, we investigated the remaining CVM findings against the currently deployed PROD build 636.
-
-We extracted the Olympus JDBC 3.0.22 JAR directly from the PROD container image and verified its SHA-256 checksum. The embedded dependency metadata shows Logback Core and Classic 1.6.6 and Jackson Core 2.22.4, whereas Black Duck reports Logback 1.6.2, 1.6.3 and Jackson Core 2.22.2.
-
-Could you please share the exact component detection paths, match type, scan date and scanned artifact/build version for these three findings? This will help us identify the actual source of the reported vulnerabilities.
 
 
 
