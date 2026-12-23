@@ -1,16 +1,7 @@
 
-We reviewed the attached Black Duck screenshot and noticed the following:
+Could you please share the detailed detection information, including the exact file paths and corresponding matched files for Logback 1.6.2 and 1.6.3?
 
-• Logback 1.6.2: 12 matches with a 32% match score.
-• Logback 1.6.3: 1 match with a 52% match score.
-
-We extracted the Olympus JDBC 3.0.22 JAR directly from the deployed PROD container image, validated its SHA-256 checksum and confirmed that the embedded Logback Core and Classic versions are 1.6.6.
-
-Could you please share the exact file paths and matched files for Logback 1.6.2 and 1.6.3 by clicking on the respective matches under the Source column in Black Duck?
-
-This will help us identify the actual source of these findings and determine the appropriate remediation before rebuilding and redeploying the application.
-
-
+This will help us identify the source of these findings and determine the appropriate remediation before rebuilding and redeploying the application.
 
 
 
