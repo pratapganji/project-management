@@ -1,4 +1,19 @@
 
+
+SELECT DISTINCT
+    TABLE_LOGICAL_NAME,
+    ALIAS_OBJECT_NAME,
+    FLOW_NAME,
+    IS_CURRENT_FLAG,
+    IS_AVAILABLE_FLAG
+FROM C167969RPC.OM_CATALOGUE_OBJECT_ALIAS
+WHERE UPPER(TABLE_LOGICAL_NAME) = 'OM_TRADE_FACT_OTC'
+   OR UPPER(ALIAS_OBJECT_NAME) = 'OM_TRADE_FACT_OTC';
+
+
+
+
+
 Could you please share the detailed detection information, including the exact file paths and corresponding matched files for Logback 1.6.2 and 1.6.3?
 
 This will help us identify the source of these findings and determine the appropriate remediation before rebuilding and redeploying the application.
