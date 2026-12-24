@@ -1,4 +1,9 @@
 
+Fix the identified test pollution, database engine state leakage and PostgreSQL connection timeout issues.
+Keep application startup and liveness independent of database connectivity and preserve the existing /health endpoint.
+Make minimal changes without modifying pipeline.yaml or introducing new business logic.
+
+
 
 Verify that the Flask application can start without PostgreSQL credentials or database connectivity and that /health returns HTTP 200 on port 8080.
 Review Dockerfile, application startup and Helm configurations for any remaining build or deployment blockers.
