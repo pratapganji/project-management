@@ -1,4 +1,13 @@
 
+Hi Aarshdeep,
+
+I have verified the SDM File Export APIs in PROD, including Source System, Source System Coverage, and Sundry exports. All APIs are working as expected, and the export files are being generated and downloaded successfully from our side.
+
+If updates are still not reflecting, the downstream jobs or data processing may need to be checked.
+
+Thank you.
+
+
 
 
 {
