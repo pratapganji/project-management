@@ -1,5 +1,16 @@
 
 
+Implement the proposed minimum Flask application structure with controllers, services, repositories, models, configuration, logging, exception handling, health endpoint and basic unit tests.
+Use PostgreSQL configuration through environment variables instead of Oracle or MongoDB. Application should start without database connectivity.
+Keep business logic empty for now and do not modify Helm, Dockerfile or pipeline.yaml yet.
+
+
+Fix the identified Dockerfile and Helm configuration issues for our Flask application using port 8080 and /health endpoint.
+Align environment-specific values with deployment.yaml and remove inherited Java and Oracle-specific configuration.
+Preserve existing Lightspeed conventions and do not modify pipeline.yaml.
+
+
+
 Review the existing Flask project and identify missing basic application structure, including controllers, services, repositories, configuration, environment-specific properties, database connectivity, utilities, logging and tests.
 Also review Dockerfile, pipeline.yaml and Helm configurations for DEV deployment.
 Suggest the minimum required files and folder structure without modifying existing code or implementing business logic.
