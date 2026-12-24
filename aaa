@@ -1,4 +1,13 @@
 
+
+Verify that the Flask application can start without PostgreSQL credentials or database connectivity and that /health returns HTTP 200 on port 8080.
+Review Dockerfile, application startup and Helm configurations for any remaining build or deployment blockers.
+Do not modify any files, just report the findings.
+
+
+
+
+
 SELECT DISTINCT
     TABLE_LOGICAL_NAME,
     ALIAS_OBJECT_NAME,
