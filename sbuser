@@ -1,4 +1,23 @@
 
+
+Hi Ritesh,
+
+Thank you for the update.
+
+We understand that the Logback 1.6.2 finding is still open in Black Duck. However, our investigation of the deployed PROD artifact confirmed that the embedded Logback Core and Classic versions are 1.6.6.
+
+We are not requesting a false-positive classification at this stage. We would like to identify the actual source of the reported older version.
+
+Could you please help provide the exact detection paths and corresponding matched files associated with this finding, so that we can investigate further and proceed with the appropriate remediation?
+
+If this information needs to be obtained from the VA team, please let us know.
+
+
+
+
+
+
+
 App 176352 – Black Duck CVM dependency version discrepancy in deployed PROD build – Olympus SB User Consumption
 
 
