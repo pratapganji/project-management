@@ -1,4 +1,10 @@
 
+
+Check whether the current application uses FastAPI or Flask.
+Verify Dockerfile, requirements.txt, pipeline.yaml and Helm compatibility with FastAPI deployment on port 8080. Do not modify anything.
+
+
+
 Verify the current Git branch and latest commit. Identify whether this application uses Flask or FastAPI and where the 75% coverage threshold is configured.
 Check all tracked configuration files. Do not modify anything.
 
