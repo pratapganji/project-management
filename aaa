@@ -1,4 +1,7 @@
 
+Verify the current Git branch and latest commit. Identify whether this application uses Flask or FastAPI and where the 75% coverage threshold is configured.
+Check all tracked configuration files. Do not modify anything.
+
 
 Check where the 75% test coverage threshold is enforced in pytest.ini, pyproject.toml or pipeline.yaml.
 Identify whether tests and coverage can be temporarily skipped for DEV snapshot builds without affecting release builds. Do not modify anything.
