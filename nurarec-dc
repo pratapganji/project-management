@@ -1,4 +1,40 @@
 
+lsImageBase: LS_IMAGE_BASE
+
+containerImages:
+  tag: ""
+
+deployment:
+  environment: DEV
+  app_profile: dev
+  timezone: America/New_York
+  log_level: INFO
+
+serviceName: nurarec-catalog-integration
+serviceModule: nurarec_processing.core.orchestrator.main:create_app
+servicePort: 8080
+
+configMapName: nurarec-config
+secretName: nurarec-csi-recon-db
+caBundleConfigMapName: nurarec-ca-bundle
+
+createConfigMap: false
+configData: {}
+
+resourceRequirements:
+  limitMemory: "2Gi"
+  limitCpu: "1"
+  requestMemory: "512Mi"
+  requestCpu: "250m"
+
+replicaCount: 1
+
+
+
+
+
+
+
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
