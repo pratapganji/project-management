@@ -1,4 +1,70 @@
 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nurarec-dc-reconciliation
+  labels:
+    app: nurarec-dc-reconciliation
+spec:
+  replicas: {{ .Values.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: nurarec-dc-reconciliation
+  template:
+    metadata:
+      labels:
+        app: nurarec-dc-reconciliation
+    spec:
+
+
+
+
+
+
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: nurarec-dc-reconciliation
+  labels:
+    app: nurarec-dc-reconciliation
+spec:
+  to:
+    kind: Service
+    name: nurarec-dc-reconciliation-service
+    weight: 100
+  port:
+    targetPort: http
+  wildcardPolicy: None
+  tls:
+    termination: edge
+
+
+
+
+
+
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nurarec-dc-reconciliation-service
+  labels:
+    app: nurarec-dc-reconciliation
+spec:
+  selector:
+    app: nurarec-dc-reconciliation
+  ports:
+    - name: http
+      port: {{ .Values.servicePort | default 8080 }}
+      targetPort: {{ .Values.servicePort | default 8080 }}
+      protocol: TCP
+  sessionAffinity: None
+
+
+
+
+
+
 lsImageBase: LS_IMAGE_BASE
 
 containerImages:
