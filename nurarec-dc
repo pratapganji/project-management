@@ -1,5 +1,19 @@
 
 
+I am new to this application. Walk me through the complete existing CSI reconciliation implementation, starting from a high-level functional overview.
+
+Explain where Data Catalog, NuraRec Wholesale and Retail CSI data is fetched from, including actual endpoints, request payloads, SQL queries, source tables and response fields.
+
+Explain how reconciliation is performed, all possible outcome buckets, additional checks performed for each scenario, recommendations, owners and results persistence.
+
+Trace the actual code with file names and method references. Do not assume anything, suggest improvements or modify any code. Provide the complete explanation in one copyable text block.
+
+
+
+
+
+
+
 Hi Venkat,
 
 I have incorporated the changes required to integrate the CSI reconciliation implementation with our existing Lightspeed deployment setup.
