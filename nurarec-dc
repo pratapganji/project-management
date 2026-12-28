@@ -1,3 +1,25 @@
+
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.configMapName | default "nurarec-config" | quote }}
+          env:
+            - name: NURAREC_SERVICE_NAME
+              value: "nurarec-csi-reconciliation"
+            - name: SERVICE_MODULE
+              value: {{ .Values.serviceModule | default "nurarec_processing.core.orchestrator.main:create_app" | quote }}
+            - name: SERVICE_PORT
+              value: {{ .Values.servicePort | default 8080 | quote }}
+            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName | quote }}
+                  key: password
+
+
+
+
+
+
 deployment:
   environment: DEV
   ecs_cluster: apps.namicggtd152d.ecs.dyn.nsroot.net
