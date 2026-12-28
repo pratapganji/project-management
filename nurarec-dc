@@ -1,4 +1,22 @@
 
+
+{{- if .Values.createConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configMapName | default "nurarec-config" | quote }}
+  labels:
+    app: nurarec-dc-reconciliation
+data:
+  {{- range $key, $value := .Values.configData }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+{{- end }}
+
+
+
+
+
           envFrom:
             - configMapRef:
                 name: {{ .Values.configMapName | default "nurarec-config" | quote }}
