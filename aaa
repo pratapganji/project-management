@@ -1,4 +1,6 @@
-
+Fix the Helm chart naming error in helm/Chart.yaml.
+The chart name must start with 176352-olympus-data-nurarec-dc-reconciliation.
+Preserve all other configurations and business logic.
 
 Check whether the current application uses FastAPI or Flask.
 Verify Dockerfile, requirements.txt, pipeline.yaml and Helm compatibility with FastAPI deployment on port 8080. Do not modify anything.
