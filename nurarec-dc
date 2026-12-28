@@ -1,5 +1,47 @@
 
 
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /opt/nurarec-data-catalog-integration/
+
+# Install application dependencies
+COPY requirements.txt ./
+
+RUN python -m venv .venv
+
+ENV PATH="/opt/nurarec-data-catalog-integration/.venv/bin:$PATH"
+
+RUN . /env && \
+    /opt/nurarec-data-catalog-integration/.venv/bin/python \
+    -m pip install -r requirements.txt
+
+# Copy reconciliation application source code
+COPY common ./common
+COPY sources_integration ./sources_integration
+COPY nurarec_processing/__init__.py ./nurarec_processing/
+COPY nurarec_processing/core ./nurarec_processing/core
+COPY nurarec_processing/models ./nurarec_processing/models
+
+# Application configuration
+ENV PYTHONPATH=/opt/nurarec-data-catalog-integration \
+    SERVICE_MODULE="nurarec_processing.core.orchestrator.main:create_app" \
+    SERVICE_PORT=8080
+
+# Run as non-root user
+USER 1001
+
+EXPOSE 8080
+
+ENTRYPOINT ["uvicorn", "nurarec_processing.core.orchestrator.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
+
+
+
+
+
+
 {{- if .Values.createConfigMap }}
 apiVersion: v1
 kind: ConfigMap
