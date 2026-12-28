@@ -1,0 +1,48 @@
+deployment:
+  environment: DEV
+  ecs_cluster: apps.namicggtd152d.ecs.dyn.nsroot.net
+  app_profile: dev
+  timezone: America/New_York
+  log_level: DEBUG
+
+lsImageBase: "docker-enterprise-prod.artifactrepository.citigroup.net/176352-olympus-data-nurarec-data-catalog-integration"
+
+serviceName: nurarec-catalog-integration
+serviceModule: nurarec_processing.core.orchestrator.main:create_app
+servicePort: 8080
+
+configMapName: nurarec-config
+secretName: nurarec-csi-recon-db
+caBundleConfigMapName: nurarec-ca-bundle
+
+replicaCount: 1
+
+resourceRequirements:
+  limitMemory: "2Gi"
+  limitCpu: "1"
+  requestMemory: "512Mi"
+  requestCpu: "250m"
+
+
+
+
+
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.configMapName | default "nurarec-config" | quote }}
+
+          env:
+            - name: NURAREC_SERVICE_NAME
+              value: "nurarec-csi-reconciliation"
+
+            - name: SERVICE_MODULE
+              value: {{ .Values.serviceModule | default "nurarec_processing.core.orchestrator.main:create_app" | quote }}
+
+            - name: SERVICE_PORT
+              value: {{ .Values.servicePort | default 8080 | quote }}
+
+            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName | quote }}
+                  key: password
