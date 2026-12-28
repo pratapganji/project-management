@@ -1,4 +1,37 @@
 
+Analyze the entire repository and verify how the results
+database password is configured.
+
+1. Check whether any database password is hardcoded
+   in Python files, YAML files, settings, environment
+   files or other configuration files.
+
+2. Check settings.py, reconciliation_store_client.py,
+   container.py, Dockerfile, Helm templates and
+   deploy/openshift manifests.
+
+3. Verify whether
+   NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
+   is mandatory or has a default value.
+
+4. Verify whether the OpenShift Secret
+   nurarec-csi-recon-db is created anywhere in this
+   repository or expected to be provisioned externally.
+
+5. Explain whether the application can start and pass
+   readiness checks without the database password.
+
+Report filenames, line numbers and configuration sources.
+Do not display actual password values.
+Do not modify any code.
+
+
+
+
+
+
+
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
