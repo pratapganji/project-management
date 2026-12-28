@@ -1,4 +1,11 @@
 
+
+Check where the 75% test coverage threshold is enforced in pytest.ini, pyproject.toml or pipeline.yaml.
+Identify whether tests and coverage can be temporarily skipped for DEV snapshot builds without affecting release builds. Do not modify anything.
+
+
+
+
 Hi Rajat and Venkat,
 
 Created a new GitHub repository and an independent Lightspeed CI/CD pipeline for NuraRec–Data Catalog reconciliation.
