@@ -1,4 +1,28 @@
 
+from cryptography.fernet import Fernet
+from common.secret_box import encrypt_value, decrypt_value
+
+key = Fernet.generate_key().decode()
+
+password = "TestPassword123"
+
+encrypted_password = encrypt_value(password, key)
+
+print("Encrypted password:", encrypted_password)
+
+decrypted_password = decrypt_value(encrypted_password, key)
+
+print("Decryption successful:", decrypted_password == password)
+
+
+
+
+
+
+
+
+
+
 from cryptography.fernet import Fernet, InvalidToken
 
 
