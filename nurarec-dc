@@ -1,4 +1,26 @@
 
+
+            {{- if .Values.useEncryptedDbPassword }}
+            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName | quote }}
+                  key: fernet-key
+            {{- else }}
+            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName | quote }}
+                  key: password
+            {{- end }}
+
+
+
+
+
+
+
+
 import asyncio
 from unittest.mock import AsyncMock, patch
 
