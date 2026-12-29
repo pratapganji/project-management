@@ -1,4 +1,9 @@
 
+password: SecretStr = SecretStr("")
+password_encrypted: str | None = None
+password_key: SecretStr = SecretStr("")
+
+
 from cryptography.fernet import Fernet
 from common.secret_box import encrypt_value, decrypt_value
 
