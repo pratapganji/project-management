@@ -1,4 +1,24 @@
 
+Review the existing repository for any password encryption/decryption utilities, cryptography dependencies, NGC integration or existing protected runtime configuration mechanisms.
+
+We need to temporarily configure an encrypted PostgreSQL results database password for DEV deployment, decrypt it at runtime and use it in ReconciliationStoreClient without relying on the existing nurarec-csi-recon-db password Secret.
+
+Inspect settings.py, reconciliation_store_client.py, container.py, requirements.txt, Dockerfile, Helm deployment templates and values files.
+
+Identify the minimal changes required, exact file paths, existing code and proposed replacement code. Keep the decryption key external to the repository and Docker image.
+
+Do not modify any files, run terminal commands or expose credentials. Provide your analysis in one copyable text block.
+
+
+
+
+
+
+
+
+
+
+
 NURAREC - DATA CATALOG CSI RECONCILIATION
 =========================================
 
