@@ -1,4 +1,35 @@
 
+Our application is a Python-based FastAPI service developed to reconcile CSI information between Data Catalog and NuraRec Wholesale and Retail configurations. The main objective is to identify discrepancies between these systems and generate recommended corrective actions along with the responsible owners.
+
+The process starts when we trigger our reconciliation API (POST /api/v1/csi-reconciliation) by passing a use case code. Our application then makes three parallel HTTP POST requests to the DB CRUD API (/api/v1/db/crud) to retrieve Data Catalog, Wholesale and Retail CSI information.
+
+From the Data Catalog side, we retrieve information from the dc_csi_data table by filtering records based on the requested use case code. We receive the use case ID, use case code, CSI ID and ADS designation.
+
+From the NuraRec Wholesale and Retail sides, we use the same DB CRUD API with separate SQL queries defined in csi_sql.py. These queries join their respective report stream, reconciliation hop, sub-hop and system reference tables to retrieve CSI IDs, configuration types (RECON, META or RECON-META) and ADS designations. Our Python code assigns the corresponding line of business as Wholesale or Retail.
+
+Once all three datasets are retrieved, the existing application groups Wholesale and Retail records together by CSI ID and compares them against Data Catalog records. Based on CSI ID availability, it classifies the records into three buckets: COMMON, NR_ONLY and DC_ONLY.
+
+For COMMON CSIs, where the CSI exists in both Data Catalog and NuraRec, the application compares their ADS designations. If they match, no action is required. If they differ, it recommends updating the ADS designation in the NuraRec System Reference table.
+
+For NR_ONLY CSIs, where the CSI exists in NuraRec but is missing from Data Catalog, the application checks the configuration type. For RECON configurations, it calls the NuraFlow rolling average volume API (/olympus/nuraflow/api/csi/rolling-average-volume) by passing a list of CSI IDs. If the volume is positive, it recommends adding the CSI to Data Catalog. If the volume is zero or unavailable, it recommends a review. For META configurations, it recommends removal from NuraRec, while RECON-META and unknown configurations require review.
+
+For DC_ONLY CSIs, where the CSI exists in Data Catalog but is missing from NuraRec, the application performs two additional lookups through the DB CRUD API. It checks the data_artery table to determine whether the CSI exists in active Artery data and queries the om_application_dim_actv table to retrieve CSI type and business-line information. If the CSI exists in Artery, it recommends setting it up as tracing. If it is absent, it recommends setting it up as META. If the Artery lookup fails, it recommends a review.
+
+After completing all validations, the application generates a unique run ID, execution timestamp, reconciliation summary and individual CSI-level results containing the discrepancy, validation details, recommended action, responsible owner and reason.
+
+The current implementation directly connects to PostgreSQL using the asyncpg Python library and writes the generated results into two tables under the auto_config_managed schema. The om_dc_nr_csi_reconciliation_run table stores the overall execution summary, and the om_dc_nr_csi_reconciliation_result table stores individual CSI-level reconciliation results.
+
+Finally, the application returns the complete reconciliation results to the API caller as a JSON response, including whether the results were successfully saved. Currently, our application only reads source information and generates recommendations. It does not automatically modify the original Data Catalog, Wholesale or Retail configurations.
+
+As per Venkat's latest requirement, we need to enhance the existing comparison logic to preserve Wholesale and Retail configurations separately for shared CSI IDs and evaluate each independently against Data Catalog. We also need to introduce separate Wholesale and Retail Artery and volume checks using their respective payloads. Additionally, replacing direct PostgreSQL results persistence with an API is under discussion.
+
+
+
+
+
+
+
+
 I have completed the Dockerfile, Helm and OpenShift configuration changes to integrate the CSI reconciliation application with our existing Lightspeed deployment setup. The build is successful, and DEV deployment is pending database connectivity confirmation.
 
 Currently, I am going through the existing code to understand the end-to-end reconciliation flow, source APIs, payloads, database queries and business validations before proceeding with the new requirements.
