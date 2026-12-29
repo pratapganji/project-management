@@ -1,5 +1,114 @@
 
 
+set feedback on
+set lines 1000;
+SET VERIFY ON
+SET define off
+set serveroutput on;
+
+PROMPT OM_CITI_PROTOCOL.tbl-STARTS
+
+DECLARE
+    lv_cnt    NUMBER;
+    lv_owner  VARCHAR2(100);
+    lv_name   VARCHAR2(100);
+BEGIN
+    lv_owner := 'A167969NURAREC';
+    lv_name  := 'OM_CITI_PROTOCOL';
+
+    SELECT COUNT(1)
+    INTO lv_cnt
+    FROM all_tables
+    WHERE owner = lv_owner
+    AND table_name = lv_name;
+
+    IF (lv_cnt = 0) THEN
+        EXECUTE IMMEDIATE
+        'CREATE TABLE A167969NURAREC.OM_CITI_PROTOCOL
+        (
+            PATH_ID                  NUMBER(19) GENERATED ALWAYS AS IDENTITY
+                                     (INCREMENT BY 1 START WITH 1 NOCACHE),
+            PROTOCOL_TYPE            VARCHAR2(30),
+            BUSINESS                 VARCHAR2(50),
+            PROVIDER                 VARCHAR2(50),
+            DICTIONARY_NAME          VARCHAR2(255),
+            DICTIONARY_DESCRIPTION   VARCHAR2(1000),
+            DICTIONARY_STATUS        VARCHAR2(30),
+            COLLECTION_NAME          VARCHAR2(500),
+            COLLECTION_PATH          VARCHAR2(6000),
+            COLLECTION_DESCRIPTION   VARCHAR2(1000),
+            ATTRIBUTE_NAME           VARCHAR2(4000),
+            ORIGINAL_XPATH           VARCHAR2(6000),
+            NORMALIZED_XPATH         VARCHAR2(6000),
+            DATA_TYPE                VARCHAR2(100),
+            ATTRIBUTE_DESCRIPTION    VARCHAR2(1000),
+            OLYMPUS_SCHEMA           VARCHAR2(255),
+            OLYMPUS_TABLE            VARCHAR2(255),
+            OLYMPUS_COLUMN           VARCHAR2(255),
+            OLYMPUS_DATA_TYPE        VARCHAR2(100),
+            UPLOAD_ID                NUMBER(19),
+            VERSION_NUMBER           NUMBER(10),
+            FILE_NAME                VARCHAR2(500),
+            UPLOADED_BY              VARCHAR2(50),
+            UPLOADED_TIMESTAMP       TIMESTAMP(6),
+            UPLOAD_STATUS            VARCHAR2(30),
+            VALIDATION_STATUS        VARCHAR2(30),
+            VALIDATION_ERROR         VARCHAR2(4000),
+            PUBLISH_STATUS           VARCHAR2(30),
+            DC_VERSION               VARCHAR2(100),
+            PUBLISHED_BY             VARCHAR2(50),
+            PUBLISHED_TIMESTAMP      TIMESTAMP(6),
+            PUBLICATION_ERROR        VARCHAR2(4000),
+            IS_CURRENT_FLAG          CHAR(1),
+            DWH_CREATED_BY           VARCHAR2(50 BYTE),
+            DWH_CREATED_TIMESTAMP    TIMESTAMP(6),
+            DWH_UPDATED_BY           VARCHAR2(50 BYTE),
+            DWH_UPDATED_TIMESTAMP    TIMESTAMP(6),
+            DWH_UPDATED_REASON       VARCHAR2(500 BYTE),
+
+            CONSTRAINT PK_CITI_PROTOCOL_PATH_ID PRIMARY KEY (PATH_ID)
+            USING INDEX TABLESPACE TS_NURAREC_INDX ENABLE
+
+        ) SEGMENT CREATION IMMEDIATE TABLESPACE TS_NURAREC_DATA';
+
+        dbms_output.put_line('Table Created - '||lv_owner||'.'||lv_name);
+
+    ELSE
+        dbms_output.put_line('Table already exist - '||lv_owner||'.'||lv_name);
+    END IF;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('error while executing script. =>'|| SQLERRM);
+        DBMS_OUTPUT.PUT_LINE('error-'||DBMS_UTILITY.FORMAT_ERROR_BACKTRACE());
+        RAISE;
+END;
+/
+
+show errors
+
+GRANT SELECT ON A167969NURAREC.OM_CITI_PROTOCOL TO CITI_OLYMPUS_NURAREC_RO;
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON A167969NURAREC.OM_CITI_PROTOCOL TO CITI_OLYMPUS_NURAREC_RW;
+
+PROMPT OM_CITI_PROTOCOL.tbl-ENDS
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 insert_job: 167969_OM_ONEREC_FRY15_EUI_TRIGR   job_type: CMD
 command: /data/1/gfolycmn/bin/common/current/scripts/olympus_jobLauncher.ksh instance_unique_name=${AUTO_JOB_NAME}
 machine: V167969_OM_CDH_PROXY_N07
