@@ -1,345 +1,880 @@
 
-Our application is a Python-based FastAPI service developed to reconcile CSI information between Data Catalog and NuraRec Wholesale and Retail configurations. The main objective is to identify discrepancies between these systems and generate recommended corrective actions along with the responsible owners.
 
-The process starts when we trigger our reconciliation API (POST /api/v1/csi-reconciliation) by passing a use case code. Our application then makes three parallel HTTP POST requests to the DB CRUD API (/api/v1/db/crud) to retrieve Data Catalog, Wholesale and Retail CSI information.
+CSI RECONCILIATION – REQUIREMENT UNDERSTANDING AND GAP ANALYSIS
+==============================================================
 
-From the Data Catalog side, we retrieve information from the dc_csi_data table by filtering records based on the requested use case code. We receive the use case ID, use case code, CSI ID and ADS designation.
+1. RECONCILIATION APPROACH
+--------------------------
 
-From the NuraRec Wholesale and Retail sides, we use the same DB CRUD API with separate SQL queries defined in csi_sql.py. These queries join their respective report stream, reconciliation hop, sub-hop and system reference tables to retrieve CSI IDs, configuration types (RECON, META or RECON-META) and ADS designations. Our Python code assigns the corresponding line of business as Wholesale or Retail.
+We are fetching CSI information from three different sources.
 
-Once all three datasets are retrieved, the existing application groups Wholesale and Retail records together by CSI ID and compares them against Data Catalog records. Based on CSI ID availability, it classifies the records into three buckets: COMMON, NR_ONLY and DC_ONLY.
+D – Data Catalog
+W – NuraRec Wholesale
+R – Retail
 
-For COMMON CSIs, where the CSI exists in both Data Catalog and NuraRec, the application compares their ADS designations. If they match, no action is required. If they differ, it recommends updating the ADS designation in the NuraRec System Reference table.
+The reconciliation process consists of two stages.
 
-For NR_ONLY CSIs, where the CSI exists in NuraRec but is missing from Data Catalog, the application checks the configuration type. For RECON configurations, it calls the NuraFlow rolling average volume API (/olympus/nuraflow/api/csi/rolling-average-volume) by passing a list of CSI IDs. If the volume is positive, it recommends adding the CSI to Data Catalog. If the volume is zero or unavailable, it recommends a review. For META configurations, it recommends removal from NuraRec, while RECON-META and unknown configurations require review.
+Stage 1 – Identify CSI presence across all three systems
+and classify the reconciliation outcome.
 
-For DC_ONLY CSIs, where the CSI exists in Data Catalog but is missing from NuraRec, the application performs two additional lookups through the DB CRUD API. It checks the data_artery table to determine whether the CSI exists in active Artery data and queries the om_application_dim_actv table to retrieve CSI type and business-line information. If the CSI exists in Artery, it recommends setting it up as tracing. If it is absent, it recommends setting it up as META. If the Artery lookup fails, it recommends a review.
+Stage 2 – Perform additional validations based on the
+reconciliation outcome and generate recommended actions,
+owners and reasons.
 
-After completing all validations, the application generates a unique run ID, execution timestamp, reconciliation summary and individual CSI-level results containing the discrepancy, validation details, recommended action, responsible owner and reason.
+Wholesale and Retail CSI collections should be combined
+while preserving their individual ADS designations and
+configuration types.
 
-The current implementation directly connects to PostgreSQL using the asyncpg Python library and writes the generated results into two tables under the auto_config_managed schema. The om_dc_nr_csi_reconciliation_run table stores the overall execution summary, and the om_dc_nr_csi_reconciliation_result table stores individual CSI-level reconciliation results.
+If the same CSI exists in both Wholesale and Retail,
+it should be evaluated independently against Data Catalog.
 
-Finally, the application returns the complete reconciliation results to the API caller as a JSON response, including whether the results were successfully saved. Currently, our application only reads source information and generates recommendations. It does not automatically modify the original Data Catalog, Wholesale or Retail configurations.
 
-As per Venkat's latest requirement, we need to enhance the existing comparison logic to preserve Wholesale and Retail configurations separately for shared CSI IDs and evaluate each independently against Data Catalog. We also need to introduce separate Wholesale and Retail Artery and volume checks using their respective payloads. Additionally, replacing direct PostgreSQL results persistence with an API is under discussion.
+2. ALL SEVEN PRESENCE COMBINATIONS
+-----------------------------------
 
+      DC    W    R    Reconciliation Outcome
 
+P1    Y     Y    Y    COMMON/W + COMMON/R
+P2    Y     Y    N    COMMON/W
+P3    Y     N    Y    COMMON/R
+P4    Y     N    N    DC_ONLY
+P5    N     Y    N    WHOLESALE_ONLY
+P6    N     N    Y    RETAIL_ONLY
+P7    N     Y    Y    NR_ONLY/W + NR_ONLY/R
 
 
+P1 – Common across all three systems
 
+Example:
 
+CSI ID = 101
+DC ADS = AR
+Wholesale ADS = AR
+Retail ADS = KR
 
+Wholesale:
+ADS matches – NO_ACTION.
 
-I have completed the Dockerfile, Helm and OpenShift configuration changes to integrate the CSI reconciliation application with our existing Lightspeed deployment setup. The build is successful, and DEV deployment is pending database connectivity confirmation.
+Retail:
+ADS mismatch – UPDATE_ADS_DESIGNATION.
+Target – Retail Config Table.
+Owner – NuraRec Tech SME.
 
-Currently, I am going through the existing code to understand the end-to-end reconciliation flow, source APIs, payloads, database queries and business validations before proceeding with the new requirements.
+Two independent evaluations are required.
 
 
+P2 – Common between Data Catalog and Wholesale
 
+Example:
 
+CSI ID = 102
+DC ADS = AR
+Wholesale ADS = SR
+Retail = Missing
 
+Compare DC ADS against Wholesale ADS.
 
-I am new to this application. Walk me through the complete existing CSI reconciliation implementation, starting from a high-level functional overview.
+Match:
+NO_ACTION.
 
-Explain where Data Catalog, NuraRec Wholesale and Retail CSI data is fetched from, including actual endpoints, request payloads, SQL queries, source tables and response fields.
+Mismatch:
+UPDATE_ADS_DESIGNATION.
+Target – System Reference Table.
+Owner – NuraRec Tech SME.
 
-Explain how reconciliation is performed, all possible outcome buckets, additional checks performed for each scenario, recommendations, owners and results persistence.
+No additional Retail setup recommendation is required
+under the proposed classification approach.
 
-Trace the actual code with file names and method references. Do not assume anything, suggest improvements or modify any code. Provide the complete explanation in one copyable text block.
 
+P3 – Common between Data Catalog and Retail
 
+Example:
 
+CSI ID = 103
+DC ADS = AR
+Wholesale = Missing
+Retail ADS = AR
 
+Compare DC ADS against Retail ADS.
 
+Match:
+NO_ACTION.
 
+Mismatch:
+UPDATE_ADS_DESIGNATION.
+Target – Retail Config Table.
+Owner – NuraRec Tech SME.
 
-Hi Venkat,
 
-I have incorporated the changes required to integrate the CSI reconciliation implementation with our existing Lightspeed deployment setup.
+P4 – Data Catalog Only
 
-• Updated the Dockerfile to support virtual environment creation and dependency installation.
-• Updated Chart.yaml, values.yaml and DEV environment-specific configurations.
-• Added Helm-based ConfigMap creation for application and database configurations.
-• Updated deployment, service and route templates to align with our existing OpenShift deployment.
-• Configured startup, liveness and readiness probes, along with database Secret references.
-• Included unit tests for reconciliation, APIs, source integrations and other supporting modules.
-• Resolved the ImagePullBackOff issue by removing the hardcoded image repository and using the Lightspeed-provided image configuration.
+Example:
 
-The build is successful, and the Docker image is being pulled successfully in DEV. However, pod startup is currently blocked because the Secret "nurarec-csi-recon-db" is missing in the DEV namespace.
+CSI ID = 104
+DC = Present
+Wholesale = Missing
+Retail = Missing
 
-I verified the existing "nurarec-secrets" as well, but it does not contain PostgreSQL credentials.
+Perform Wholesale and Retail Artery lookups.
 
-Could you please confirm how we should provision the results database password and whether we have an existing NGC secret for it?
+W Artery    R Artery    Recommended Action
 
+Yes         No          SETUP_AS_TRACING in Wholesale
+No          Yes         SETUP_AS_TRACING in Retail
+Yes         Yes         SETUP_AS_TRACING in both
+No          No          SETUP_AS_META
 
+Owner – NuraRec Tech SME.
 
+If either Artery lookup fails, the failed check should
+be identified separately and flagged for review.
 
+Exact META target and partial failure handling require
+confirmation.
 
 
+P5 – Wholesale Only
 
+Example:
 
+CSI ID = 105
+DC = Missing
+Wholesale = Present
+Retail = Missing
 
-Analyze the entire repository and verify how the results
-database password is configured.
+Check Wholesale configuration type and applicable
+Wholesale rolling average volume.
 
-1. Check whether any database password is hardcoded
-   in Python files, YAML files, settings, environment
-   files or other configuration files.
+RECON + Volume > 0
+Action – ADD_CSI_TO_DC
+Owner – Data Catalog SME
 
-2. Check settings.py, reconciliation_store_client.py,
-   container.py, Dockerfile, Helm templates and
-   deploy/openshift manifests.
+RECON + Volume = 0
+Action – REVIEW
+Owner – NuraRec Tech SME
 
-3. Verify whether
-   NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
-   is mandatory or has a default value.
+META
+Action – REMOVE_FROM_NR
+Owner – NuraRec Tech SME
 
-4. Verify whether the OpenShift Secret
-   nurarec-csi-recon-db is created anywhere in this
-   repository or expected to be provisioned externally.
+RECON-META
+Action – REVIEW
+Owner – NuraRec Tech SME
 
-5. Explain whether the application can start and pass
-   readiness checks without the database password.
+UNKNOWN
+Proposed Action – REVIEW
+Owner – NuraRec Tech SME
 
-Report filenames, line numbers and configuration sources.
-Do not display actual password values.
-Do not modify any code.
 
+P6 – Retail Only
 
+Example:
 
+CSI ID = 106
+DC = Missing
+Wholesale = Missing
+Retail = Present
 
+Check Retail configuration type and applicable
+Retail rolling average volume.
 
+RECON + Volume > 0
+Action – SETUP_CSI_IN_DATA_CATALOG
+Owner – Data Catalog SME
 
+RECON + Volume = 0
+Action – REVIEW
+Owner – NuraRec Tech SME
 
+META
+Action – REMOVE_FROM_RETAIL
+Owner – NuraRec Tech SME
 
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: nurarec-dc-reconciliation
-  labels:
-    app: nurarec-dc-reconciliation
-spec:
-  replicas: {{ .Values.replicaCount | default 1 }}
-  selector:
-    matchLabels:
-      app: nurarec-dc-reconciliation
-  template:
-    metadata:
-      labels:
-        app: nurarec-dc-reconciliation
-    spec:
+RECON-META
+Action – REVIEW
+Owner – NuraRec Tech SME
 
+UNKNOWN
+Proposed Action – REVIEW
+Owner – NuraRec Tech SME
 
 
+P7 – Common between Wholesale and Retail but missing in DC
 
+Example:
 
+CSI ID = 107
+DC = Missing
 
-apiVersion: route.openshift.io/v1
-kind: Route
-metadata:
-  name: nurarec-dc-reconciliation
-  labels:
-    app: nurarec-dc-reconciliation
-spec:
-  to:
-    kind: Service
-    name: nurarec-dc-reconciliation-service
-    weight: 100
-  port:
-    targetPort: http
-  wildcardPolicy: None
-  tls:
-    termination: edge
+Wholesale:
+Type = RECON
+Volume = 5000
 
+Retail:
+Type = META
 
+Expected recommendations:
 
+Wholesale:
+ADD_CSI_TO_DC
+Owner – Data Catalog SME
 
+Retail:
+REMOVE_FROM_RETAIL
+Owner – NuraRec Tech SME
 
+Both configurations should be evaluated independently.
 
+Wholesale RECON and Retail META should not be combined
+and classified as RECON-META.
 
-apiVersion: v1
-kind: Service
-metadata:
-  name: nurarec-dc-reconciliation-service
-  labels:
-    app: nurarec-dc-reconciliation
-spec:
-  selector:
-    app: nurarec-dc-reconciliation
-  ports:
-    - name: http
-      port: {{ .Values.servicePort | default 8080 }}
-      targetPort: {{ .Values.servicePort | default 8080 }}
-      protocol: TCP
-  sessionAffinity: None
 
+3. PROPOSED ANSWERS TO COPILOT GAPS
+====================================
 
+G1. DC-only CSI found in BOTH Wholesale and Retail Artery
 
+Decision based on today's discussion:
 
+Recommend SETUP_AS_TRACING for both Wholesale and Retail.
 
+Example:
 
-lsImageBase: LS_IMAGE_BASE
+CSI ID = 101
 
-containerImages:
-  tag: ""
+Data Catalog       = Present
+Wholesale Config   = Missing
+Retail Config      = Missing
+Wholesale Artery   = Present
+Retail Artery      = Present
 
-deployment:
-  environment: DEV
-  app_profile: dev
-  timezone: America/New_York
-  log_level: INFO
+Expected recommendations:
 
-serviceName: nurarec-catalog-integration
-serviceModule: nurarec_processing.core.orchestrator.main:create_app
-servicePort: 8080
+1. SETUP_AS_TRACING
+   Line of Business = Wholesale
+   Owner = NuraRec Tech SME
 
-configMapName: nurarec-config
-secretName: nurarec-csi-recon-db
-caBundleConfigMapName: nurarec-ca-bundle
+2. SETUP_AS_TRACING
+   Line of Business = Retail
+   Owner = NuraRec Tech SME
 
-createConfigMap: false
-configData: {}
+My proposal is to maintain one distinct DC_ONLY CSI
+classification with two business-line-specific
+recommendations.
 
-resourceRequirements:
-  limitMemory: "2Gi"
-  limitCpu: "1"
-  requestMemory: "512Mi"
-  requestCpu: "250m"
+The exact response and storage representation needs
+confirmation.
 
-replicaCount: 1
 
+G2. NR_ONLY RECON-META and UNKNOWN configuration types
 
+My recommendation:
 
+Retain the existing REVIEW behavior.
 
+RECON-META:
+Action = REVIEW
+Owner = NuraRec Tech SME
 
+Reason:
+The same CSI participates in both reconciliation and
+metadata configurations within the same business line.
 
+UNKNOWN:
+Action = REVIEW
+Owner = NuraRec Tech SME
 
+Reason:
+Insufficient information to determine the correct
+corrective action.
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_NO_CACHE_DIR=1
+If Wholesale is RECON and Retail is META for the same CSI,
+evaluate them separately.
 
-WORKDIR /opt/nurarec-data-catalog-integration/
+Preserve the existing RECON-META volume lookup behavior
+until confirmed otherwise.
 
-# Install application dependencies
-COPY requirements.txt ./
 
-RUN python -m venv .venv
+G3. Volume API failure or missing volume information
 
-ENV PATH="/opt/nurarec-data-catalog-integration/.venv/bin:$PATH"
+My recommendation:
 
-RUN . /env && \
-    /opt/nurarec-data-catalog-integration/.venv/bin/python \
-    -m pip install -r requirements.txt
+Retain REVIEW with failedChecks = ["volume"].
 
-# Copy reconciliation application source code
-COPY common ./common
-COPY sources_integration ./sources_integration
-COPY nurarec_processing/__init__.py ./nurarec_processing/
-COPY nurarec_processing/core ./nurarec_processing/core
-COPY nurarec_processing/models ./nurarec_processing/models
+Owner = NuraRec Tech SME.
 
-# Application configuration
-ENV PYTHONPATH=/opt/nurarec-data-catalog-integration \
-    SERVICE_MODULE="nurarec_processing.core.orchestrator.main:create_app" \
-    SERVICE_PORT=8080
+Example:
 
-# Run as non-root user
-USER 1001
+CSI ID = 102
+Type = RECON
+Volume API = Failed
 
-EXPOSE 8080
+Action = REVIEW
 
-ENTRYPOINT ["uvicorn", "nurarec_processing.core.orchestrator.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
+Reason:
+Rolling average volume could not be determined.
 
+Maintain a distinction between:
 
+Volume > 0       – Recommend adding CSI to DC.
+Volume = 0       – REVIEW due to no positive volume.
+Volume unknown   – REVIEW due to failed validation.
 
+An API failure should never be considered zero volume.
 
 
+G4. Action naming conventions
 
-{{- if .Values.createConfigMap }}
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: {{ .Values.configMapName | default "nurarec-config" | quote }}
-  labels:
-    app: nurarec-dc-reconciliation
-data:
-  {{- range $key, $value := .Values.configData }}
-  {{ $key }}: {{ $value | quote }}
-  {{- end }}
-{{- end }}
+My recommendation:
 
+Use consistent action names where the business operation
+is identical, with separate target and line-of-business
+fields.
 
+Proposed mapping:
 
+COMMON – ADS mismatch
 
+Action = UPDATE_ADS_DESIGNATION
 
-          envFrom:
-            - configMapRef:
-                name: {{ .Values.configMapName | default "nurarec-config" | quote }}
-          env:
-            - name: NURAREC_SERVICE_NAME
-              value: "nurarec-csi-reconciliation"
-            - name: SERVICE_MODULE
-              value: {{ .Values.serviceModule | default "nurarec_processing.core.orchestrator.main:create_app" | quote }}
-            - name: SERVICE_PORT
-              value: {{ .Values.servicePort | default 8080 | quote }}
-            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secretName | quote }}
-                  key: password
+Wholesale target:
+System Reference Table
 
+Retail target:
+Retail Config Table
 
+NR_ONLY – Positive RECON volume
 
+Proposed common action:
+ADD_CSI_TO_DC
 
+Target = Data Catalog
 
+NR_ONLY – META
 
-deployment:
-  environment: DEV
-  ecs_cluster: apps.namicggtd152d.ecs.dyn.nsroot.net
-  app_profile: dev
-  timezone: America/New_York
-  log_level: DEBUG
+Wholesale:
+REMOVE_FROM_NR
 
-lsImageBase: "docker-enterprise-prod.artifactrepository.citigroup.net/176352-olympus-data-nurarec-data-catalog-integration"
+Retail:
+REMOVE_FROM_RETAIL
 
-serviceName: nurarec-catalog-integration
-serviceModule: nurarec_processing.core.orchestrator.main:create_app
-servicePort: 8080
+DC_ONLY:
 
-configMapName: nurarec-config
-secretName: nurarec-csi-recon-db
-caBundleConfigMapName: nurarec-ca-bundle
+SETUP_AS_TRACING
+SETUP_AS_META
 
-replicaCount: 1
+Review:
 
-resourceRequirements:
-  limitMemory: "2Gi"
-  limitCpu: "1"
-  requestMemory: "512Mi"
-  requestCpu: "250m"
+REVIEW
 
+Matching records:
 
+NO_ACTION
 
+Reason:
 
+The target table and line of business distinguish where
+the corrective action needs to be performed.
 
-          envFrom:
-            - configMapRef:
-                name: {{ .Values.configMapName | default "nurarec-config" | quote }}
+Pending confirmation:
 
-          env:
-            - name: NURAREC_SERVICE_NAME
-              value: "nurarec-csi-reconciliation"
+Whether to standardize ADD_CSI_TO_DC for both business
+lines or retain SETUP_CSI_IN_DATA_CATALOG for Retail
+as specified in the earlier requirement.
 
-            - name: SERVICE_MODULE
-              value: {{ .Values.serviceModule | default "nurarec_processing.core.orchestrator.main:create_app" | quote }}
+Retain existing agreed action names until confirmed.
 
-            - name: SERVICE_PORT
-              value: {{ .Values.servicePort | default 8080 | quote }}
 
-            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secretName | quote }}
-                  key: password
+G5. Owner naming conventions
+
+My recommendation based on the business discussions:
+
+NuraRec Tech SME:
+
+- Update Wholesale ADS designation.
+- Update Retail ADS designation.
+- Setup tracing configuration.
+- Review zero-volume configurations.
+- Review unknown or mixed configurations.
+- Remove Wholesale META configuration.
+- Remove Retail META configuration.
+- Review failed validations.
+
+Data Catalog SME:
+
+- Add a missing CSI into Data Catalog when positive
+  processing volume exists.
+
+NO_ACTION:
+
+- No owner required.
+
+Existing owner names:
+
+NuraRec Developer
+Data Managers (Provider Domain)
+
+Proposed owner names:
+
+NuraRec Tech SME
+Data Catalog SME
+
+Confirm the exact owner and target for SETUP_AS_META
+when neither Artery contains the CSI.
+
+Confirm whether the owner constants can be replaced
+without impacting existing consumers.
+
+
+G6. CSI common between DC and only one business line
+
+My recommendation:
+
+Perform ADS comparison only for the business line
+where the CSI configuration exists.
+
+Example:
+
+CSI ID = 103
+
+Data Catalog = Present
+Wholesale = Present
+Retail = Missing
+
+Expected:
+
+Compare Data Catalog ADS against Wholesale ADS.
+
+Do not automatically check Retail Artery or recommend
+Retail setup.
+
+Reason:
+
+Data Catalog does not provide a Wholesale/Retail
+identifier.
+
+The absence of a Retail configuration does not establish
+that the CSI is required in Retail.
+
+Artery checks should be performed for genuine DC_ONLY
+records where the CSI is missing from both configurations.
+
+The same rule applies when the CSI exists in Data Catalog
+and Retail but is missing from Wholesale.
+
+This aligns with the latest reconciliation blueprint.
+
+
+G7. Multiple Data Catalog records for the same CSI
+
+My recommendation:
+
+Reconcile within the requested use case.
+
+Example:
+
+Use Case    CSI ID    ADS
+
+FRY14       101       AR
+FRY15       101       KR
+
+If reconciliation is requested for FRY15, use the FRY15
+Data Catalog designation for CSI 101.
+
+Do not combine ADS designations from unrelated use cases.
+
+For multiple records within the same use case:
+
+Retain the existing normalized ADS comparison behavior
+initially, independently for each business line.
+
+Example:
+
+DC ADS        = AR,SR
+Wholesale ADS = SR,AR
+
+Result = Match
+
+DC ADS        = AR,SR
+Wholesale ADS = AR
+
+Result = Mismatch
+
+Pending clarification:
+
+If multiple rows within the same use case contain
+different ADS designations, should any matching row
+be sufficient or should every designation be validated?
+
+Confirm before changing the existing ADS matching logic.
+
+
+G8. Retail Artery and rolling average volume API payloads
+
+Confirmed understanding:
+
+Wholesale and Retail will use the same respective
+API endpoints with different request payloads.
+
+Existing Artery endpoint:
+
+POST <DB_CRUD_BASE_URL>/api/v1/db/crud
+
+Existing Wholesale Artery table:
+
+data_artery
+
+Existing Volume endpoint:
+
+POST <VOLUME_BASE_URL>/olympus/nuraflow/api/csi/rolling-average-volume
+
+Existing Wholesale volume payload:
+
+{
+  "csiList": ["101", "102"]
+}
+
+Pending information:
+
+- Retail Artery table or SQL query.
+- Retail Artery request payload.
+- Retail Artery response structure.
+- Retail volume request payload.
+- Retail volume response structure.
+- Additional business-line-specific parameters.
+
+My recommendation:
+
+Use business-line-specific payload construction
+while retaining reusable HTTP client logic.
+
+Do not use Wholesale payloads for Retail without
+confirmation.
+
+
+G9. Rolling average volume threshold
+
+My recommendation:
+
+Retain the existing configurable threshold.
+
+Default threshold = 0.0
+
+Volume > 0:
+Positive processing volume.
+
+Volume = 0:
+No positive processing volume.
+
+Volume unavailable:
+Failed validation.
+
+Reason:
+
+The current implementation already supports a
+configurable threshold and the default value aligns
+with the existing business requirement.
+
+No additional configuration change is required unless
+the business specifies a different threshold.
+
+If negative volume is returned, retain the existing
+non-positive handling pending confirmation, since
+negative volume is not expected.
+
+
+G10. NuraRec SQL ignoring use_case_code
+
+Current implementation:
+
+Data Catalog retrieval:
+Filtered using the requested use_case_code.
+
+Wholesale and Retail retrieval:
+Uses fixed report stream filters including
+2052a, NSFR and LCR.
+
+The incoming use_case_code is not dynamically
+applied to the NuraRec SQL.
+
+Potential issue:
+
+Requested use case = FRY15
+
+Data Catalog:
+101, 102
+
+NuraRec:
+101, 102, 103, 104
+
+If CSI 103 and 104 belong exclusively to another
+use case, they could incorrectly appear as NR_ONLY.
+
+My recommendation:
+
+Both sides should represent the same business scope
+when performing reconciliation.
+
+We need to establish the mapping between Data Catalog
+use_case_code and NuraRec report streams.
+
+If the existing report stream filters intentionally
+represent the complete reconciliation scope, retain
+the current SQL behavior.
+
+Otherwise, apply the appropriate use-case-to-stream
+mapping after business confirmation.
+
+Do not directly add use_case_code filters to the
+NuraRec SQL without confirming the table structure
+and business mapping.
+
+
+4. ADDITIONAL OBSERVATIONS AND PROPOSED DECISIONS
+==================================================
+
+A. Distinct CSI count versus reconciliation result count
+
+Example discussed:
+
+Data Catalog = 200
+Wholesale = 70
+Retail = 80
+Common between Wholesale and Retail = 20
+
+Wholesale-exclusive CSI = 50
+Retail-exclusive CSI = 60
+Shared CSI = 20
+
+Total distinct NuraRec CSI IDs = 130
+
+Total business-line records to evaluate = 150
+
+The 20 shared CSI IDs require two independent evaluations.
+
+My recommendation:
+
+Maintain separate counts for:
+
+- Total distinct CSI IDs.
+- Total reconciliation result rows.
+- Common Wholesale.
+- Common Retail.
+- Wholesale Only.
+- Retail Only.
+- DC Only.
+- Action Required.
+- Errors.
+
+This avoids confusion when a single CSI generates
+multiple reconciliation results.
+
+
+B. Duplicate recommendations
+
+Example:
+
+CSI ID = 101
+Data Catalog = Missing
+
+Wholesale:
+Type = RECON
+Volume = 500
+
+Retail:
+Type = RECON
+Volume = 800
+
+Both recommend adding the CSI to Data Catalog.
+
+My recommendation:
+
+Preserve both reconciliation results and supporting
+volume information.
+
+Consolidate the final recommendation only when the
+following information is identical:
+
+- Use case and registration scope.
+- CSI ID.
+- Recommended action.
+- Owner.
+- Target system/table.
+- Relevant action details.
+
+Retain both business-line references.
+
+Different actions or target tables should remain separate.
+
+This also helps prevent duplicate Jira creation.
+
+
+C. Database storage and unique key
+
+The existing code analysis already identified:
+
+nr_line_of_business
+line_of_business
+
+Before adding another column, verify the existing table
+structure, primary key and unique constraints.
+
+Proposed unique key for business-line results:
+
+run_id + csi_id + line_of_business
+
+Example:
+
+Run 1001, CSI 101, Wholesale, NO_ACTION
+Run 1001, CSI 101, Retail, UPDATE_ADS_DESIGNATION
+
+Both records must be supported within the same run.
+
+The representation and uniqueness of DC_ONLY records
+must also be finalized.
+
+If API-based persistence is confirmed, address these
+requirements through the persistence API contract.
+
+
+D. Partial Artery lookup failure
+
+Example:
+
+Wholesale Artery = Present
+Retail Artery = API failure
+
+My recommendation:
+
+Preserve the confirmed Wholesale tracing recommendation.
+
+Flag the Retail lookup failure separately for review.
+
+Do not assume that the CSI is absent from Retail Artery.
+
+Final partial failure handling requires confirmation.
+
+
+E. Application Dimension CSI type lookup
+
+The existing implementation retrieves CSI type from:
+
+auto_config_managed.om_application_dim_actv
+
+The revised requirement uses Wholesale and Retail
+Artery lookups to identify tracing applicability.
+
+My recommendation:
+
+Retain the Application Dimension lookup as supporting
+information until its future usage is confirmed.
+
+It may also be required for business owner, domain
+and organization-related enrichment.
+
+Do not remove the existing lookup prematurely.
+
+
+F. Jira duplicate prevention
+
+Based on the architecture diagram:
+
+Open / In Progress Jira:
+Avoid creating another Jira.
+
+Closed and approved, but CSI still missing:
+Consider creating a new Jira.
+
+Rejected:
+Track the corresponding NuraRec removal workflow.
+
+My recommendation:
+
+Maintain Jira status and previous decisions against
+the reconciliation observation.
+
+Repeated reconciliation runs should check existing Jira
+information before creating another action.
+
+This is separate from deduplicating recommendations
+within a single reconciliation run.
+
+
+5. ARCHITECTURE DIAGRAM UNDERSTANDING
+======================================
+
+Data Catalog:
+Provides registered CSI information.
+
+NuraRec Iceberg DB:
+Provides NuraRec configuration information in the diagram.
+
+Oracle DB:
+Supports additional DC-only validation lookups in the diagram.
+
+AutoSys:
+Weekly reconciliation execution as shown in the diagram.
+
+PySpark Reconciliation Component:
+Retrieves source CSI lists, compares them and identifies
+discrepancies in the proposed architecture.
+
+PostgreSQL:
+Stores DC CSI snapshots, Jira status, decisions and history.
+
+Jira Management Component:
+Checks existing Jira records, prevents duplicates,
+creates linked Jira and tracks decisions.
+
+Workflow Management Dashboard:
+Displays current Jira status in read-only mode.
+
+AutoFlow / AutoMap AI:
+Supports proposed tracing and META setup.
+
+SME Approval:
+Validates the proposed configuration before implementation.
+
+Important architecture clarification:
+
+The diagram shows PySpark, Spark SQL, Iceberg and Oracle.
+
+The current repository analysis shows Python FastAPI,
+DB CRUD API, NuraFlow API and direct PostgreSQL persistence.
+
+We need to establish which components represent the
+original architecture, current implementation and
+future enhancements before making architecture changes.
+
+
+6. ITEMS REQUIRING FINAL CONFIRMATION
+======================================
+
+1. Retail Artery and volume API payloads and responses.
+
+2. Use-case-to-report-stream mapping.
+
+3. Final action naming conventions.
+
+4. Exact owner and target for SETUP_AS_META.
+
+5. Multiple Data Catalog ADS records within one use case.
+
+6. Partial Artery and volume failure handling.
+
+7. Recommendation deduplication criteria.
+
+8. Summary counts and response structure.
+
+9. Database uniqueness and API-based persistence.
+
+10. Continued usage of Application Dimension CSI type lookup.
+
+11. Additional metadata, domain, product, stream and
+    hop-related enrichment requirements.
+
+12. Scope of Jira integration and automated workflow
+    within the current development phase.
+
+Development can proceed once the business rules and
+applicable technical decisions are validated with Venkat.
