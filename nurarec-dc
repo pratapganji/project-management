@@ -1,4 +1,16 @@
 
+
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+
+
+python -c "from getpass import getpass; from common.secret_box import encrypt_value; key=getpass('Enter encryption key: '); password=getpass('Enter actual DEV DB password: '); print('Encrypted password:', encrypt_value(password,key))"
+
+
+
+
+
+
+
             {{- if not (and .Values.deployment (eq .Values.deployment.environment "DEV")) }}
             - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
               valueFrom:
