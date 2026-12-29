@@ -1,4 +1,12 @@
 
+I have completed the Dockerfile, Helm and OpenShift configuration changes to integrate the CSI reconciliation application with our existing Lightspeed deployment setup. The build is successful, and DEV deployment is pending database connectivity confirmation.
+
+Currently, I am going through the existing code to understand the end-to-end reconciliation flow, source APIs, payloads, database queries and business validations before proceeding with the new requirements.
+
+
+
+
+
 
 I am new to this application. Walk me through the complete existing CSI reconciliation implementation, starting from a high-level functional overview.
 
