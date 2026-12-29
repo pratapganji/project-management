@@ -1,4 +1,4 @@
-
+Select-String -Path .\helm\values.yaml, .\helm\dev-*-values.yaml, .\helm\templates\deployment.yaml -Pattern 'skipDbSecret|useEncryptedDbPassword|deployment\.environment|^\s*(environment|NURAREC_ENVIRONMENT):'
 
     password_encrypted: str | None = (
         "PASTE_ENCRYPTED_PASSWORD_HERE" if _IS_DEV else None
