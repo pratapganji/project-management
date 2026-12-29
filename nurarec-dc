@@ -1,5 +1,15 @@
 
 
+    password_encrypted: str | None = (
+        "PASTE_ENCRYPTED_PASSWORD_HERE" if _IS_DEV else None
+    )
+
+    password_key: SecretStr = SecretStr(
+        "PASTE_FERNET_KEY_HERE" if _IS_DEV else ""
+    )
+
+
+
 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 
 
