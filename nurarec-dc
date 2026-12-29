@@ -1,4 +1,24 @@
 
+from cryptography.fernet import Fernet, InvalidToken
+
+
+def encrypt_value(password: str, key: str) -> str:
+    return Fernet(key.encode()).encrypt(password.encode()).decode()
+
+
+def decrypt_value(encrypted_password: str, key: str) -> str:
+    try:
+        return (
+            Fernet(key.encode())
+            .decrypt(encrypted_password.encode())
+            .decode()
+        )
+    except (InvalidToken, ValueError):
+        raise ValueError("Database password decryption failed") from None
+
+
+
+
 The proposed solution still requires creating another OpenShift Secret for the Fernet decryption key, which does not resolve our current deployment dependency.
 
 Review our existing pipeline.yaml, Helm configurations, Dockerfile and deployment setup for any existing mechanism to inject protected runtime variables through Lightspeed/Harness without creating a new Kubernetes Secret manually.
