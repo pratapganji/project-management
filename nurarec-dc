@@ -1,4 +1,15 @@
 
+            {{- if not (and .Values.deployment (eq .Values.deployment.environment "DEV")) }}
+            - name: NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName | quote }}
+                  key: password
+            {{- end }}
+
+
+
+
 
 helm lint ./helm -f ./helm/dev-namicggtd152d-values.yaml
 
