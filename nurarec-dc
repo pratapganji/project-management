@@ -1,4 +1,26 @@
 
+
+    def _password(self) -> str:
+        c = self._cfg
+
+        encrypted = getattr(c, "password_encrypted", None)
+
+        if encrypted is not None:
+            key = c.password_key.get_secret_value()
+
+            if not key:
+                raise ValueError("Database decryption key is missing")
+
+            return decrypt_value(encrypted, key)
+
+        return str(c.password.get_secret_value())
+
+
+
+
+
+
+
 password: SecretStr = SecretStr("")
 password_encrypted: str | None = None
 password_key: SecretStr = SecretStr("")
