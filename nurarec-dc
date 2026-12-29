@@ -1,16 +1,11 @@
 
-Review the existing repository for any password encryption/decryption utilities, cryptography dependencies, NGC integration or existing protected runtime configuration mechanisms.
+The proposed solution still requires creating another OpenShift Secret for the Fernet decryption key, which does not resolve our current deployment dependency.
 
-We need to temporarily configure an encrypted PostgreSQL results database password for DEV deployment, decrypt it at runtime and use it in ReconciliationStoreClient without relying on the existing nurarec-csi-recon-db password Secret.
+Review our existing pipeline.yaml, Helm configurations, Dockerfile and deployment setup for any existing mechanism to inject protected runtime variables through Lightspeed/Harness without creating a new Kubernetes Secret manually.
 
-Inspect settings.py, reconciliation_store_client.py, container.py, requirements.txt, Dockerfile, Helm deployment templates and values files.
+Also verify whether any actual database password has accidentally been added to settings.py, deployment.yaml or any other tracked file. Report only file names and line numbers, never display credential values.
 
-Identify the minimal changes required, exact file paths, existing code and proposed replacement code. Keep the decryption key external to the repository and Docker image.
-
-Do not modify any files, run terminal commands or expose credentials. Provide your analysis in one copyable text block.
-
-
-
+Do not modify files or execute commands. Keep the response concise.
 
 
 
