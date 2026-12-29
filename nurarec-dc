@@ -1,4 +1,28 @@
 
+from cryptography.fernet import Fernet
+from pydantic import SecretStr
+from common.secret_box import encrypt_value
+from common.configs.settings import ResultsDbConfig
+from sources_integration.nurarec_source.reconciliation_store_client import ReconciliationStoreClient
+
+key = Fernet.generate_key().decode()
+
+encrypted = encrypt_value("TestPassword123", key)
+
+cfg = ResultsDbConfig(
+    password_encrypted=encrypted,
+    password_key=SecretStr(key)
+)
+
+client = ReconciliationStoreClient(cfg)
+
+print("Database password decryption:", client._password() == "TestPassword123")
+
+
+
+
+
+
 
     def _password(self) -> str:
         c = self._cfg
