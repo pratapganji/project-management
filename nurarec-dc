@@ -1,4 +1,606 @@
 
+NURAREC - DATA CATALOG CSI RECONCILIATION
+=========================================
+
+Repository:
+176352.olympus-data.nurarec-dc-reconciliation
+
+Branch:
+feature/pg16424-nurarec-dc-int
+
+Configuration files:
+common/configs/settings.py
+helm/dev-namicggtd152d-values.yaml
+deploy/openshift/configmap.yaml
+
+
+OUR APPLICATION API
+--------------------
+
+POST http://localhost:8080/api/v1/csi-reconciliation
+
+{
+  "useCaseCode": "FIN1"
+}
+
+Swagger:
+http://localhost:8080/docs  (if enabled)
+
+Health check:
+http://localhost:8080/health/live
+http://localhost:8080/health/ready
+
+API entry point:
+nurarec_processing/core/orchestrator/api/routes.py
+
+Client initialization:
+nurarec_processing/core/orchestrator/container.py
+
+Main reconciliation logic:
+nurarec_processing/core/csi_reconciliation.py
+
+
+SOURCE API DETAILS
+------------------
+
+DB CRUD API:
+
+POST http://sd-3eb7-cbd0.nam.nsroot.net:5001/api/v1/db/crud
+
+Verify hostname from settings.py.
+
+We use the same CRUD API with different payloads to fetch:
+
+1. Data Catalog CSI list
+2. Wholesale CSI list
+3. Retail CSI list
+4. Artery information
+5. Application Dimension CSI type
+
+NuraFlow API:
+
+POST <VOLUME_BASE_URL>/olympus/nuraflow/api/csi/rolling-average-volume
+
+Used to retrieve 30-day rolling average volume.
+
+Actual base URLs available in settings.py:
+
+db_crud.base_url
+db_crud.path
+volume.base_url
+volume.path
+
+
+1. DATA CATALOG
+---------------
+
+Data Catalog maintains CSI registrations and ADS designations
+against business/reporting use cases.
+
+We retrieve Data Catalog information through DB CRUD API.
+
+Table:
+dc_csi_data
+
+File:
+sources_integration/catalog_api_source/csi_list_client.py
+
+Payload:
+
+{
+  "table": "dc_csi_data",
+  "action": "read",
+  "filters": {"use_case_code": "FIN1"},
+  "columns": [
+    "use_case_id",
+    "use_case_code",
+    "csi_id",
+    "ads_designation"
+  ]
+}
+
+Equivalent query:
+
+SELECT use_case_id, use_case_code, csi_id, ads_designation
+FROM dc_csi_data
+WHERE use_case_code = 'FIN1';
+
+Sample response:
+
+{
+  "use_case_id": 1,
+  "use_case_code": "FIN1",
+  "csi_id": "101",
+  "ads_designation": "AR"
+}
+
+Information received:
+Use Case ID, Use Case Code, CSI ID, ADS Designation.
+
+Missing information:
+Wholesale/Retail identifier.
+
+
+2. NURAREC WHOLESALE
+--------------------
+
+NuraRec maintains reconciliation, tracing and metadata
+configurations between source and destination applications.
+
+We retrieve Wholesale information through DB CRUD API
+by passing SQL inside the request payload.
+
+File:
+sources_integration/nurarec_source/nurarec_csi_client.py
+
+Actual SQL:
+sources_integration/nurarec_source/csi_sql.py
+
+Search for: NR_WHOLESALE_CSI_SQL
+
+Payload:
+
+{
+  "table": "om_onerec_recon_hop_v2",
+  "action": "read_sql",
+  "data": {
+    "sql": "<actual Wholesale SQL>"
+  }
+}
+
+Schema: auto_config_managed
+
+Wholesale tables:
+
+auto_config_hive_om_onerec_report_stream_v2  -- Report streams
+auto_config_hive_om_onerec_recon_hop_v2      -- Source/destination CSI
+auto_config_hive_om_onerec_recon_sub_hop     -- Sub-hop details
+auto_config_hive_om_onerec_system_ref        -- ADS designation
+
+SQL logic:
+
+- Filter active report streams (2052a, NSFR, LCR).
+- Join report stream and hop tables using hop_id.
+- Retrieve normal hops and sub-hops.
+- Collect source and destination CSI IDs.
+- Identify configuration type from hop_type.
+- Convert DRAFT to META.
+- Aggregate distinct types for each CSI.
+- Join System Reference table to retrieve ADS designation.
+
+Sample response:
+
+{
+  "source_system_csi": "101",
+  "type": "RECON",
+  "ads_designation": "AR"
+}
+
+Our code assigns line_of_business = WHOLESALE.
+
+
+3. NURAREC RETAIL
+-----------------
+
+Same CRUD API and Python client as Wholesale.
+Different SQL query and source tables.
+
+Actual SQL:
+sources_integration/nurarec_source/csi_sql.py
+
+Search for: NR_RETAIL_CSI_SQL
+
+Payload:
+
+{
+  "table": "om_onerec_recon_hop_v2",
+  "action": "read_sql",
+  "data": {
+    "sql": "<actual Retail SQL>"
+  }
+}
+
+Schema: auto_config_managed
+
+Retail tables:
+
+om_retail_report_stream_v2  -- Report streams
+om_retail_recon_hop_v2      -- Source/destination CSI
+om_retail_recon_sub_hop     -- Sub-hop details
+om_retail_system_ref        -- ADS designation
+
+Sample response:
+
+{
+  "source_system_csi": "101",
+  "type": "META",
+  "ads_designation": "KR"
+}
+
+Our code assigns line_of_business = RETAIL.
+
+Observation:
+Wholesale and Retail SQL currently ignore incoming use_case_code
+and use fixed report stream filters.
+
+
+RECONCILIATION LOGIC
+--------------------
+
+File:
+nurarec_processing/core/csi_reconciliation.py
+
+Method:
+CsiReconciliationService.reconcile()
+
+Our code fetches all three lists in parallel using asyncio.gather().
+
+Example:
+
+Data Catalog  = 101, 102, 103, 104, 105
+Wholesale     = 101, 102, 106, 107
+Retail        = 101, 103, 108, 109
+
+Current code groups Wholesale and Retail records by CSI ID.
+
+Combined NR   = 101, 102, 103, 106, 107, 108, 109
+
+Compares CSI IDs and generates three buckets:
+
+COMMON        = 101, 102, 103
+NR_ONLY       = 106, 107, 108, 109
+DC_ONLY       = 104, 105
+
+Total distinct CSI = 9
+
+
+COMMON CSI
+----------
+
+CSI available in both Data Catalog and NuraRec.
+
+Additional check: ADS designation comparison.
+
+DC ADS    NR ADS    Recommended Action
+
+AR        AR        NO_ACTION
+AR        KR        UPDATE_ADS_DESIGNATION
+AR,SR     SR,AR     NO_ACTION
+AR,SR     AR        UPDATE_ADS_DESIGNATION
+
+Current owner for mismatch: NuraRec Developer
+
+No additional API call required.
+
+
+NR_ONLY CSI
+-----------
+
+CSI available in NuraRec but missing in Data Catalog.
+
+Additional checks:
+1. Configuration type.
+2. Rolling average volume for applicable configurations.
+
+RECON       -- Tracing/reconciliation configuration
+META        -- Metadata lineage configuration
+RECON-META  -- Both configurations
+UNKNOWN     -- Type could not be determined
+
+
+4. NURAFLOW ROLLING AVERAGE VOLUME API
+---------------------------------------
+
+File:
+sources_integration/nurarec_source/volume_client.py
+
+POST <VOLUME_BASE_URL>/olympus/nuraflow/api/csi/rolling-average-volume
+
+Payload:
+
+{
+  "csiList": ["106", "108"]
+}
+
+Sample response:
+
+[
+  {
+    "csiId": "106",
+    "rollingAverageVolume": 5000,
+    "status": "SUCCESS",
+    "errorMessage": null
+  },
+  {
+    "csiId": "108",
+    "rollingAverageVolume": 0,
+    "status": "SUCCESS",
+    "errorMessage": null
+  }
+]
+
+Current volume threshold = 0
+
+Current recommendations:
+
+RECON + Volume > 0      ADD_CSI_TO_DC
+RECON + Volume = 0      REVIEW
+RECON + Volume unknown  REVIEW
+META                    REMOVE_FROM_NR
+RECON-META              REVIEW
+UNKNOWN                 REVIEW
+
+Current code also retrieves volume for RECON-META,
+but the recommendation remains REVIEW.
+
+
+DC_ONLY CSI
+-----------
+
+CSI available in Data Catalog but missing from Wholesale
+and Retail.
+
+Our code performs two additional lookups in parallel.
+
+1. Artery presence.
+2. Application Dimension CSI type.
+
+
+5. ARTERY LOOKUP
+----------------
+
+File:
+sources_integration/artery_source/artery_client.py
+
+Endpoint:
+POST <DB_CRUD_BASE_URL>/api/v1/db/crud
+
+Table: data_artery
+
+Payload:
+
+{
+  "table": "data_artery",
+  "action": "read",
+  "filters": {
+    "and": [
+      {
+        "or": [
+          {"csi_id": "104"},
+          {"csi_id": "105"}
+        ]
+      },
+      {"active_flag": "Y"}
+    ]
+  },
+  "columns": ["csi_id"]
+}
+
+Equivalent query:
+
+SELECT csi_id
+FROM data_artery
+WHERE csi_id IN ('104','105')
+AND active_flag = 'Y';
+
+Sample response:
+
+[
+  {"csi_id": "104"}
+]
+
+CSI 104 present  -- SETUP_AS_TRACING
+CSI 105 absent   -- SETUP_AS_META
+API failure      -- REVIEW
+
+Owner: NuraRec Tech SMEs
+
+
+6. APPLICATION DIMENSION CSI TYPE LOOKUP
+----------------------------------------
+
+File:
+sources_integration/catalog_api_source/csi_type_client.py
+
+Endpoint:
+POST <DB_CRUD_BASE_URL>/api/v1/db/crud
+
+Table:
+auto_config_managed.om_application_dim_actv
+
+Payload:
+
+{
+  "table": "cde_list",
+  "action": "read_sql",
+  "data": {
+    "sql": "select * from auto_config_managed.om_application_dim_actv where csi_id in ('104','105')"
+  }
+}
+
+Query:
+
+SELECT csi_id, type
+FROM auto_config_managed.om_application_dim_actv
+WHERE csi_id IN ('104','105');
+
+Our code retrieves CSI type information and populates
+dcCsiType and lineOfBusiness.
+
+If type information is missing, failedChecks contains csiType.
+
+
+RESULTS STORAGE - POSTGRESQL
+----------------------------
+
+File:
+sources_integration/nurarec_source/reconciliation_store_client.py
+
+Method:
+ReconciliationStoreClient.store()
+
+Database library: asyncpg
+
+Schema: auto_config_managed
+
+Database connection details:
+common/configs/settings.py --> ResultsDbConfig
+
+Our application generates a UUID run_id and writes results
+directly into two PostgreSQL tables.
+
+1. om_dc_nr_csi_reconciliation_run
+
+Stores overall execution summary.
+
+SELECT *
+FROM auto_config_managed.om_dc_nr_csi_reconciliation_run
+ORDER BY run_timestamp DESC
+LIMIT 10;
+
+2. om_dc_nr_csi_reconciliation_result
+
+Stores individual CSI reconciliation details.
+
+SELECT
+    csi_id,
+    bucket,
+    dc_ads_designation,
+    nr_ads_designation,
+    nr_type,
+    rolling_avg_volume,
+    artery_present,
+    line_of_business,
+    action,
+    owner,
+    reason
+FROM auto_config_managed.om_dc_nr_csi_reconciliation_result
+WHERE run_id = '<actual-run-uuid>';
+
+Data Catalog tables       -- READ
+Wholesale tables          -- READ
+Retail tables             -- READ
+Artery table              -- READ
+Application DIM table     -- READ
+Reconciliation run        -- INSERT
+Reconciliation result     -- INSERT
+
+Direct Oracle connection has not been identified in our code.
+Need to verify the upstream Data Catalog/Radial loading process.
+
+Venkat is checking whether direct PostgreSQL persistence
+can be replaced with an API.
+
+Existing placeholder:
+http://127.0.0.1:8009/api/v1/csi-reconciliation-results
+
+
+FINAL API RESPONSE
+------------------
+
+Our application returns JSON containing:
+
+runId             -- Unique execution ID
+runTimestamp      -- Execution time
+status            -- COMPLETED / COMPLETED_WITH_ERRORS
+summary           -- Overall reconciliation counts
+results           -- Individual CSI results
+checks            -- ADS, volume, Artery validations
+outcome           -- Recommended action, owner and reason
+persisted         -- Whether results were saved
+persistenceError  -- Database failure details
+
+Our code generates recommendations.
+No automatic source system updates or deletions.
+
+
+NEW REQUIREMENT FROM VENKAT
+---------------------------
+
+Existing issue:
+
+CSI 101
+
+Data Catalog    AR
+Wholesale       AR    RECON
+Retail          KR    META
+
+Current result:
+
+NO_ACTION because Wholesale ADS matches Data Catalog.
+Retail mismatch is missed.
+
+Expected result:
+
+Wholesale  -- NO_ACTION
+Retail     -- UPDATE_ADS_DESIGNATION
+
+Changes required:
+
+- Combine Wholesale and Retail CSI collections.
+- Preserve separate records for shared CSI IDs.
+- Do not merge ADS designation and configuration type.
+- Compare each business-line record independently.
+- Generate DC_ONLY only when missing from both systems.
+- Check Wholesale and Retail Arteries separately.
+- Use respective Wholesale and Retail volume payloads.
+- Generate appropriate business-line-specific actions.
+
+Wholesale ADS mismatch -- Update System Reference Table.
+Retail ADS mismatch    -- Update Retail Config Table.
+
+
+PENDING INFORMATION
+-------------------
+
+- Retail Artery request payload.
+- Retail rolling average volume request payload.
+- Use-case filtering confirmation.
+- Action when CSI exists in both Arteries.
+- Final action names and owner mapping.
+- Response summary and duplicate handling.
+- Results persistence API confirmation.
+- Upstream Oracle/PostgreSQL data loading details.
+- Business owner and domain lookup.
+- Hop ID, product, entity and stream details.
+- Schema Browser API for affected table metadata.
+
+Note: Payload responses and CSI values are illustrative.
+Current implementation details are based on Copilot's code
+analysis and require verification against the repository.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 CSI RECONCILIATION – REQUIREMENT UNDERSTANDING AND GAP ANALYSIS
 ==============================================================
