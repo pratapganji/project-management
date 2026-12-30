@@ -1,3 +1,11 @@
+
+
+python -m uvicorn nurarec_processing.core.orchestrator.main:create_app --factory --host 127.0.0.1 --port 8080 --reload
+
+
+
+
+
 Fix the Helm chart naming error in helm/Chart.yaml.
 The chart name must start with 176352-olympus-data-nurarec-dc-reconciliation.
 Preserve all other configurations and business logic.
