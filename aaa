@@ -1,4 +1,22 @@
 
+The CSI reconciliation API is still returning a domain details lookup failure with upstream HTTP 500 after restarting the local application.
+
+We successfully tested the application and employee tables directly through the CRUD API using the new endpoint.
+
+Please:
+
+1. Trace which CRUD API base URL is actually being used by the locally running application.
+2. Check settings.py, environment variables, .env files, configmap.yaml and container.py for configuration overrides.
+3. Identify whether the local application is still using the old CRUD endpoint.
+4. Add temporary debug logging for the domain details request URL, generated SQL, HTTP response status and sanitized error response body. Do not log credentials, tokens or employee data.
+5. Identify the exact root cause before modifying the SQL or reconciliation business logic.
+
+Do not change the existing LEFT JOIN or employee ID mapping at this stage.
+
+
+
+
+
 {
   "table": "cde_list",
   "action": "read_sql",
