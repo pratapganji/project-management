@@ -1,4 +1,7 @@
 
+Get-ChildItem "$env:USERPROFILE\.m2\repository\org\postgresql" -Recurse -Filter "*.jar" -ErrorAction SilentlyContinue
+
+
 
 python -m uvicorn nurarec_processing.core.orchestrator.main:create_app --factory --host 127.0.0.1 --port 8080 --reload
 
