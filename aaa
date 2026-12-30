@@ -1,5 +1,7 @@
 
 
+python -m uvicorn nurarec_processing.core.orchestrator.main:create_app --factory --host 127.0.0.1 --port 8080 --reload
+
 
 Get-ChildItem "C:\Program Files\pgsqljdbc_42.7.8" -ErrorAction SilentlyContinue
 
