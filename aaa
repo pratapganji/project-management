@@ -1,5 +1,8 @@
 
 
+
+Get-ChildItem "C:\Program Files\pgsqljdbc_42.7.8" -ErrorAction SilentlyContinue
+
 https://www.artifactrepository.citigroup.net/ui/repos/tree/General/
 
 
