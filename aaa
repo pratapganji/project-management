@@ -1,4 +1,14 @@
 
+Apply the proposed CAST AS varchar fix in domain_details_client.py and in hop_product_client.py only where required.
+
+Preserve existing CSI validation, safe SQL handling, LEFT JOIN, employee mapping and reconciliation logic.
+
+Do not modify Retail Artery configuration.
+
+Make minimal code changes only. Do not add or run tests, execute commands or perform additional analysis.
+
+
+
 The CSI reconciliation API is still returning a domain details lookup failure with upstream HTTP 500 after restarting the local application.
 
 We successfully tested the application and employee tables directly through the CRUD API using the new endpoint.
