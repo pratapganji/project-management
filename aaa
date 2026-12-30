@@ -1,4 +1,14 @@
 
+{
+  "table": "cde_list",
+  "action": "read_sql",
+  "data": {
+    "sql": "SELECT csi_id, manager_emp_id FROM auto_config_managed.om_application_dim_actv LIMIT 5"
+  }
+}
+
+
+
 
 {
   "table": "cde_list",
