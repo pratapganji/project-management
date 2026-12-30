@@ -1,4 +1,8 @@
 
+
+https://www.artifactrepository.citigroup.net/ui/repos/tree/General/
+
+
 Get-ChildItem "$env:USERPROFILE\.m2\repository\org\postgresql" -Recurse -Filter "*.jar" -ErrorAction SilentlyContinue
 
 
