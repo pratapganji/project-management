@@ -1,4 +1,27 @@
 
+
+
+In csi_reconciliation.py, identify exactly when
+nr_wholesale_type_class and nr_retail_type_class
+are populated.
+
+Why are these columns NULL for most records even
+when the corresponding hop_type contains RECON,
+Meta or RECON-Meta?
+
+Identify the exact condition and where these
+classifications are used in recommendation logic.
+
+Only inspect the relevant code. Do not modify files,
+run commands or generate tests. Keep the answer brief.
+
+
+
+
+
+
+
+
 Apply the proposed CAST AS varchar fix in domain_details_client.py and in hop_product_client.py only where required.
 
 Preserve existing CSI validation, safe SQL handling, LEFT JOIN, employee mapping and reconciliation logic.
