@@ -1,4 +1,17 @@
 
+
+{
+  "table": "cde_list",
+  "action": "read_sql",
+  "data": {
+    "sql": "SELECT table_schema, table_name FROM information_schema.tables WHERE table_name ILIKE '%employee%' ORDER BY table_schema, table_name"
+  }
+}
+
+
+
+
+
 {
   "table": "cde_list",
   "action": "read_sql",
