@@ -1,5 +1,17 @@
 
 
+Why is nr_wholesale_type_class NULL for most
+records despite having valid hop_type values?
+
+Is _classify() called only for NR_ONLY records
+or other specific reconciliation conditions?
+
+Identify the exact condition in
+csi_reconciliation.py.
+
+No changes, tests or commands. Brief answer only.
+
+
 
 In csi_reconciliation.py, identify exactly when
 nr_wholesale_type_class and nr_retail_type_class
