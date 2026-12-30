@@ -1,4 +1,14 @@
 
+{
+  "table": "cde_list",
+  "action": "read_sql",
+  "data": {
+    "sql": "SELECT app.csi_id, app.manager_emp_id, app.manager_name, app.level3_name, app.level4_name, app.level5_name, emp.business_unit_description, emp.goc_description FROM auto_config_managed.om_application_dim_actv app LEFT JOIN auto_config_managed.om_employee_dim_actv emp ON app.manager_emp_id = emp.employee_id WHERE app.csi_id IN (102385329) ORDER BY app.csi_id"
+  }
+}
+
+
+
 
 python -m uvicorn nurarec_processing.core.orchestrator.main:create_app --factory --host 127.0.0.1 --port 8080 --reload
 
