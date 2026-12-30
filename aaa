@@ -1,4 +1,17 @@
 
+SELECT
+    csi_id,
+    line_of_business,
+    recon_result_category,
+    failed_checks,
+    checks_detail,
+    recommended_action
+FROM auto_config_managed.om_dc_nr_csi_recon_result
+WHERE run_id = 'b2773166-5c57-4a32-a403-270ddab67971'
+AND COALESCE(failed_checks, '') NOT IN ('', '[]');
+
+
+
 
 Why is nr_wholesale_type_class NULL for most
 records despite having valid hop_type values?
