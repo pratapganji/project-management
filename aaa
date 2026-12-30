@@ -1,5 +1,15 @@
 
 SELECT
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT csi_id) AS unique_csis,
+    COUNT(*) - COUNT(DISTINCT csi_id) AS additional_rows
+FROM auto_config_managed.om_dc_nr_csi_recon_result
+WHERE run_id = '293ee37b-0ae1-4078-8014-dedf47c926eb';
+
+
+
+
+SELECT
     csi_id,
     line_of_business,
     recon_result_category,
