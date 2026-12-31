@@ -1,4 +1,13 @@
 
+Revise the above document by removing all lengthy SQL queries, including those inside JSON request bodies. Instead, mention the exact source file path, SQL constant name and line number where each query is available, so I can directly refer to it in the code.
+
+Keep all other essential information, including API URLs, headers, request bodies, database tables and reconciliation logic. Remove repetitive explanations and reduce the document to approximately 250 lines.
+
+Provide the updated document in a single copy-paste block. Do not modify any code.
+
+
+
+
 Review Venkat’s original reconciliation requirements, my existing doc_understanding.txt document and the latest repository code.
 
 Correct and update the existing document based on the current implementation.
