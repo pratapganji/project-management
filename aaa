@@ -1,4 +1,112 @@
 
+Review the current repository, latest code changes, Venkat’s original requirements and my existing doc_understanding.txt document.
+
+Correct the outdated information and provide one updated master document explaining the complete NuraRec–Data Catalog CSI Reconciliation API from start to finish.
+
+Follow Venkat’s original requirement flow and keep the explanations simple and practical.
+
+For EVERY individual step, provide the following information directly under that step:
+
+* What we are doing and why.
+* Related source code file path and method name.
+* Which API we are calling.
+* HTTP method.
+* Complete endpoint URL, including hostname, port and path.
+* Required request headers.
+* Complete executable JSON request body.
+* Database name, schema and table names involved.
+* Actual SQL query used, wherever applicable.
+* Small sample response.
+* What information we extract from the response.
+* How that information is used in reconciliation.
+* Resulting recommendation or next step.
+
+For example:
+
+STEP 1: FETCH DATA CATALOG CSI LIST
+
+Purpose:
+Fetch CSI IDs and ADS designations for the requested use case.
+
+Related file:
+Actual file path and method name.
+
+API:
+Actual HTTP method and complete URL.
+
+Headers:
+All required headers.
+
+Request body:
+Complete executable JSON payload.
+
+Database:
+Database name, schema and table name.
+
+SQL:
+Actual SQL or equivalent query.
+
+Response:
+Small sample response.
+
+Processing:
+Short explanation of how we use the retrieved information.
+
+Follow this same format individually for:
+
+1. Our application API – localhost:8080.
+2. Data Catalog CSI list.
+3. NuraRec Wholesale CSI list.
+4. NuraRec Retail CSI list.
+5. CSI grouping and reconciliation.
+6. ADS designation comparison.
+7. Hop type and type class identification.
+8. Wholesale rolling average volume.
+9. Retail rolling average volume.
+10. Wholesale Artery lookup.
+11. Retail Artery lookup.
+12. Application dimension lookup.
+13. Domain details lookup.
+14. Hop details lookup.
+15. Recommendation generation.
+16. PostgreSQL results persistence.
+17. Final API response and database verification.
+
+Arrange these steps according to the actual current execution flow.
+
+Even if multiple steps use the same CRUD API, repeat the complete URL, headers, request body, related file name, database table and SQL under each respective step.
+
+For internal processing steps that do not call an API or database, mention that explicitly and provide the related file, method and processing logic.
+
+Explain all seven reconciliation scenarios from Venkat’s original requirements with small examples and actual recommended actions.
+
+Also briefly explain:
+
+* Why 474 distinct CSIs generate 525 result records.
+* How Wholesale and Retail are handled independently.
+* Why hop type and type class are maintained separately.
+* How actionRequired and errors are calculated.
+* Current known issues and pending dependencies.
+
+Use actual values from the current implementation. Do not invent URLs, endpoints, SQL queries, table names or payloads. Use safe placeholders only for credentials and unavailable configuration values.
+
+Do not simply refer me to settings.py or another file to find the URL or payload. Extract the information and include it directly under the relevant step.
+
+Keep explanations short. Avoid unnecessary theory, lengthy introductions and unrelated information.
+
+Do not modify any application code.
+
+Provide the entire updated master document in ONE plain-text copy-paste block suitable for Notepad++.
+
+Anyone reading this document should be able to understand the complete application flow, execute each API independently in SoapUI or Postman, verify the database records and understand how the final recommendations are generated without searching through the repository.
+
+
+
+
+
+
+
+
 SELECT
     COUNT(*) AS total_rows,
     COUNT(DISTINCT csi_id) AS unique_csis,
