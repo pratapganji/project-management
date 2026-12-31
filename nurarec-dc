@@ -1,5 +1,14 @@
 
 
+
+  # Schema Browser API
+  NURAREC_CSI_RECONCILIATION__SCHEMA_BROWSER__BASE_URL: "https://olympus-api-schema-browser-uat1-icg-isg-olympus-data-176352.apps.namicgswd20u.ecs.dyn.nsroot.net"
+  NURAREC_CSI_RECONCILIATION__SCHEMA_BROWSER__PATH: "/citihawk/schemabrowser/extractDataSB"
+
+
+
+
+
 Implemented database password encryption and decryption, updated the database connection logic and deployment configurations, and successfully deployed the CSI reconciliation application in DEV. Application health checks are successful, and database connectivity verification is in progress.
 
 
