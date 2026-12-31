@@ -1,5 +1,294 @@
 
 
+NuraRec and Data Catalog CSI reconciliation
+The API compares CSI IDs and ADS designations across Data Catalog (DC), NuraRec Wholesale and NuraRec Retail. It saves recommendations for the teams responsible. Source data stays unchanged. The API does not create Jira tickets.
+Run FIN1 in SoapUI or Postman
+Send this REST request once. The service makes all downstream calls automatically. Use the requests on the following pages only to investigate individual results.
+POST   http://localhost:8080/api/v1/csi-reconciliation
+Accept: application/json
+Content-Type: application/json
+{"useCaseCode":"FIN1"}
+Authentication   With NURAREC_ENVIRONMENT=local and NURAREC_LOCAL_DEV=true, the local endpoint skips inbound authentication. Otherwise, add Authorization: Bearer <JWT> with the nurarec.reader or nurarec.reviewer role.
+Save the runId. Even with HTTP 200, check status, summary.errors and persisted.
+Route   nurarec_processing/core/orchestrator/api/routes.py   csi_reconciliation()
+Service   nurarec_processing/core/csi_reconciliation.py   CsiReconciliationService.reconcile(use_case_code)
+Start the local service if needed
+From the repository root, use the virtual environment with requirements-dev.txt installed. Set NURAREC_TELEMETRY__ENABLED=false locally. Load the database password from a secret into NURAREC_CSI_RECONCILIATION__RESULTS_DB__PASSWORD.
+python -m uvicorn nurarec_processing.core.orchestrator.main:create_app --factory --host 127.0.0.1 --port 8080
+Live   GET  http://localhost:8080/health/live      Ready   GET  http://localhost:8080/health/ready
+Swagger   GET  http://localhost:8080/docs
+Startup   nurarec_processing/core/orchestrator/main.py   create_app()
+Clients   nurarec_processing/core/orchestrator/container.py   build_container()
+Follow one run
+The service reads three lists in parallel, groups CSIs and classifies hops. It checks volume, Artery membership and Schema Browser metadata in parallel. It then builds recommendations, adds hop and domain details, calculates totals and saves the run before responding.
+Source requests       Seven cases and ADS       Volume       Artery       Row details       Verify results
+Repository   176352.olympus-data.nurarec-dc-reconciliation       Branch   feature/pg16424-nurarec-dc-int
+Defaults   common/configs/settings.py   CsiReconciliationConfig. Check for URL overrides.
+CRUD overrides   NURAREC_CSI_RECONCILIATION__DB_CRUD__BASE_URL and
+NURAREC_CSI_RECONCILIATION__DB_CRUD__PATH. Line numbers refer to the documented branch.
+Outbound calls   sources_integration/nurarec_source/recon_http_client.py   ReconHttpClient
+The client sends the two JSON headers without Authorization. It uses a 30-second timeout and up to two retries with backoff for connection errors and 5xx responses. It does not retry 4xx responses.
+Fetch the three CSI lists
+For manual read_sql calls, replace each placeholder in data.sql with the cited query as a JSON string. Omit the Python assignment. IDs and values in the examples are illustrative.
+CRUD endpoint   common/configs/settings.py, lines 127 and 128. For OpenShift, check deploy/openshift/configmap.yaml, lines 12 and 13.
+Data Catalog records for FIN1
+Client   sources_integration/catalog_api_source/csi_list_client.py   DcCsiListClient.fetch()
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"dc_csi_data","action":"read",
+"filters":{"use_case_code":"FIN1"},
+"columns":["use_case_id","use_case_code","csi_id","ads_designation"]}
+Example   [{"use_case_id":1,"use_case_code":"FIN1","csi_id":"101","ads_designation":"AR"}]
+CRUD resolves the PostgreSQL schema for dc_csi_data. For each CSI, the first DC row supplies the ADS designation that the service compares with each NuraRec line.
+NuraRec Wholesale
+Client   sources_integration/nurarec_source/nurarec_csi_client.py   NrCsiListClient.fetch()
+Query   sources_integration/nurarec_source/csi_sql.py   line 1, NR_WHOLESALE_CSI_SQL
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"om_onerec_recon_hop_v2","action":"read_sql",
+"data":{"sql":"<NR_WHOLESALE_CSI_SQL>"}}
+Example   [{"source_system_csi":"101","type":"RECON","ads_designation":"AR"}]
+The client tags hops and sub-hops WHOLESALE. The system reference supplies ADS values.
+PostgreSQL schema   auto_config_managed
+auto_config_hive_om_onerec_report_stream_v2, auto_config_hive_om_onerec_recon_hop_v2,
+auto_config_hive_om_onerec_recon_sub_hop, auto_config_hive_om_onerec_system_ref
+NuraRec Retail
+Client   sources_integration/nurarec_source/nurarec_csi_client.py   NrCsiListClient.fetch()
+Query   sources_integration/nurarec_source/csi_sql.py   line 2, NR_RETAIL_CSI_SQL
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"om_onerec_recon_hop_v2","action":"read_sql",
+"data":{"sql":"<NR_RETAIL_CSI_SQL>"}}
+Example   [{"source_system_csi":"101","type":"Meta","ads_designation":"KR"}]
+Keep the same table key. The query reads Retail tables and the client tags rows RETAIL.
+PostgreSQL schema   auto_config_managed
+om_retail_report_stream_v2, om_retail_recon_hop_v2, om_retail_recon_sub_hop, om_retail_system_ref
+Scope   Only Data Catalog filters by useCaseCode. NuraRec uses active 2052a, NSFR and LCR report streams. Check that scope before acting on a CSI missing from FIN1.
+Reconcile the seven source combinations
+The service groups records by CSI ID. Each NuraRec business line gets its own row. A CSI found only in DC gets one row with lineOfBusiness set to NA.
+Grouping in memory   nurarec_processing/core/csi_reconciliation.py   _group(), reconcile()
+CSI
+Sources present
+Rows
+Decision for the example
+101
+DC, Wholesale and Retail
+2
+COMMON for each line. DC and Wholesale have AR. Retail has KR, so only Retail needs an update.
+102
+DC and Wholesale
+1
+COMMON for Wholesale. Matching ADS values give NO_ACTION.
+103
+DC and Retail
+1
+COMMON for Retail. Different ADS values require a Retail update.
+111
+Wholesale and Retail
+2
+NR_ONLY for each line. Wholesale RECON with volume 5,000 gives ADD_CSI_TO_DC. Retail Meta gives REMOVE_FROM_RETAIL_NR.
+104
+DC alone
+1
+DC_ONLY. Both Arteries list 104. Propose tracing in both.
+106
+Wholesale alone
+1
+NR_ONLY. RECON with volume 5,000 gives ADD_CSI_TO_DC.
+108
+Retail alone
+1
+NR_ONLY. RECON with zero volume gives REVIEW.
+COMMON records and ADS mismatches
+For each line, split ADS values at commas, semicolons or slashes and compare them in uppercase. Any overlap gives NO_ACTION, so “AR,SR” matches “AR”. Confirm whether exact equality is required. A mismatch assigns the NuraRec Tech SME the action for that line.
+Wholesale   UPDATE_ADS_DESIGNATION_WHOLESALE
+Retail   UPDATE_ADS_DESIGNATION_RETAIL
+Rules   nurarec_processing/core/csi_reconciliation.py   _common(), _designation_set(), _ads_table()
+Schema Browser lookup for the table to update
+Client   sources_integration/catalog_api_source/schema_browser_client.py   SchemaBrowserClient.resolve()
+POST   https://olympus-api-schema-browser-uat1-icg-isg-olympus-data-176352.apps.namicgswd20u.ecs.dyn.nsroot.net/citihawk/schemabrowser/extractDataSB
+Accept: application/json       Content-Type: application/json
+{"extractName":"EXTRACT_DATA_SB","pageNumber":1,
+"projections":["schemaName","tablePhysicalName","fieldName",
+  "fieldDataType","olympusDataType","fieldDescription","fieldType",
+  "isPrimaryKey"],
+"filters":{"dbschemaname":"gfolygsm_managed",
+           "tablename":"om_onerec_system_ref"}}
+Example   {"message":"SUCCESS","responseCode":200,"recordCount":1,"result":
+[{"schemaName":"gfolygsm_managed","tablePhysicalName":"OM_ONEREC_SYSTEM_REF"}]}
+Once per run, Schema Browser supplies schemaName and tablePhysicalName for action_details. The service saves the latter as tableName. Retail temporarily uses the Wholesale table. Confirm the Retail table before any update. On failure, the service logs a warning and keeps the table name without a schema.
+NuraRec only (NR_ONLY) and rolling volume
+For a CSI missing from DC, each line uses its own hop types. A hop is one link in a data flow. RECON means tracing and META means metadata.
+Rules   nurarec_processing/core/csi_reconciliation.py   _types(), _joined(), _classify(), _volumes(), _nr_only()
+Hop values
+Type class
+Recommendation for this business line
+RECON
+RECON
+Above threshold → ADD_CSI_TO_DC (Data Catalog SME). Zero → REVIEW. Missing or failed volume → REVIEW with failedChecks ["volume"].
+Meta or DRAFT
+META
+NuraRec Tech SME handles REMOVE_FROM_WHOLESALE_NR or REMOVE_FROM_RETAIL_NR.
+RECON + Meta
+RECON_META
+REVIEW the mixed configuration.
+Other value
+UNKNOWN
+REVIEW the source configuration.
+No hop data
+NULL
+There is no classification to display for this line.
+Hop type   nr_wholesale_hop_type and nr_retail_hop_type show distinct values, separated by commas. Queries can return RECON-Meta and map DRAFT to Meta.
+Type class   nr_wholesale_type_class and nr_retail_type_class summarize each line’s hop data. COMMON decisions use ADS alone.
+Wholesale volume
+Client   sources_integration/nurarec_source/volume_client.py   VolumeClient.fetch()
+POST   https://olympus-nura-flow-icg-isg-olympus-api-160970.apps.namicg39023u.ecs.dyn.nsroot.net/olympus/nuraflow/api/csi/rolling-average-volume
+Accept: application/json       Content-Type: application/json
+{"csiList":["106","111"]}
+Example   [{"csiId":"106","rollingAverageVolume":5000,"status":"SUCCESS","errorMessage":null}]
+CSI 106 has rolling_wholesale_avg_volume = 5000 and wholesale_volume_present = true.
+Retail volume
+Client   sources_integration/nurarec_source/volume_client.py   VolumeClient.fetch()
+POST   https://olympus-nura-flow-icg-isg-olympus-api-160970.apps.namicg39023u.ecs.dyn.nsroot.net/olympus/nuraflow/api/csi/rolling-average-volume
+Accept: application/json       Content-Type: application/json
+{"csiList":["108","109"]}
+Example   [{"csiId":"108","rollingAverageVolume":0,"status":"SUCCESS","errorMessage":null}]
+CSI 108 has rolling_retail_avg_volume = 0 and retail_volume_present = false.
+Each line sends NR_ONLY IDs whose class includes RECON and skips empty lists. NuraFlow’s 30-day average counts only on SUCCESS. Zero is valid. Mixed classes still get REVIEW. Retail shares the endpoint and payload format pending confirmation.
+Threshold   common/configs/settings.py   CsiReconciliationConfig.volume_present_threshold defaults to 0.
+Data Catalog only (DC_ONLY) and Artery checks
+For a CSI found only in DC, the service checks both Artery tables for active entries. The NuraRec Tech SME gets one row with line_of_business = NA and a proposed_line_of_business.
+Rules   nurarec_processing/core/csi_reconciliation.py   _arteries(), _dc_only()
+Wholesale Artery
+Client   sources_integration/artery_source/artery_client.py   ArteryClient.fetch() line 50, _found() line 37
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"data_artery","action":"read",
+"filters":{"and":[{"or":[{"csi_id":"104"},{"csi_id":"105"}]},
+                  {"active_flag":"Y"}]},"columns":["csi_id"]}
+Example   [{"csi_id":"104"}]   Wholesale lists 104 as active. The successful read did not return 105.
+CRUD reads PostgreSQL data_artery in batches of 200. A failed batch leaves status unknown.
+Retail Artery
+Client   sources_integration/artery_source/artery_client.py   ArteryClient.fetch(), _found()
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"data_retail_artery","action":"read",
+"filters":{"and":[{"or":[{"csi_id":"104"},{"csi_id":"105"}]},
+                  {"active_flag":"Y"}]},"columns":["csi_id"]}
+Observed response   HTTP 400, “Table data_retail_artery not found”. The service logs a warning and runs the fallback once.
+Retail fallback after a failed primary request
+Query   nurarec_processing/core/orchestrator/container.py   line 83, fallback_sql
+Client   sources_integration/artery_source/artery_client.py   _fallback_found() line 29
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"cde_list","action":"read_sql","data":{"sql":"<fallback_sql>"}}
+Example   [{"csi_id":"104"}]   The client reuses the returned list for all candidate IDs.
+The fallback reads auto_config_managed.om_retail_data_artery without an active_flag filter. A missing ID or a failed fallback counts as absent, with no failed check. Verify Retail membership before acting.
+Wholesale
+Retail
+Recommended action
+Present
+Present
+SETUP_AS_TRACING_IN_WS_AND_RETAIL   (BOTH)
+Present
+Absent
+SETUP_AS_TRACING_WHOLESALE
+Absent
+Present
+SETUP_AS_TRACING_RETAIL
+Absent
+Absent
+SETUP_AS_META
+Lookup failed
+Any result
+REVIEW with failedChecks ["arteryWholesale"]
+How to read a result row
+After choosing the action, the service adds Wholesale hop details, then domain data for all rows. Either lookup can fail with a warning while the recommendation stands.
+Service   nurarec_processing/core/csi_reconciliation.py   _row(), _details(), _enrich()
+Wholesale hops and products
+Client and query   sources_integration/nurarec_source/hop_product_client.py
+HOP_PRODUCT_SQL at line 9, HopProductClient.fetch() at line 28
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"cde_list","action":"read_sql","data":{"sql":"<HOP_PRODUCT_SQL>"}}
+Example   [{"hop_id":9001, "product_nm":"Product A", "sub_product_nm":"Sub A",
+"hierarchy_path":"A>B>C", "csi_id":106}]
+PostgreSQL schema   auto_config_managed
+auto_config_hive_om_onerec_recon_hop_v2, auto_config_hive_om_onerec_report_stream_v2
+Only Wholesale COMMON and NR_ONLY rows get hopProductDetails in action_details. Entries carry hopId, productName, subProductName and hierarchyPath.
+Business owner and domain details
+Client and query   sources_integration/nurarec_source/domain_details_client.py
+DOMAIN_SQL at line 12, DomainDetailsClient.fetch() at line 25
+POST   http://sd-0oqt-49nw.nam.nsroot.net:5001/api/v1/db/crud
+Accept: application/json       Content-Type: application/json
+{"table":"cde_list","action":"read_sql","data":{"sql":"<DOMAIN_SQL>"}}
+Example   [{"csi_id":101,"manager_emp_id":"0000012345","level3_name":"Data", "business_unit_description":null,"goc_description":null}]
+In auto_config_managed, a left join from om_application_dim_actv to om_employee_dim_actv matches manager_emp_id to employee_id. Leading zeros can prevent a match. Unmatched rows retain application data but may lack business unit and GOC.
+Replay   In both queries, replace {ids} with quoted IDs such as '106','GLOBAL0000005'. The service compares CSI columns as text so numeric and alphanumeric IDs can share one request.
+Result field
+How to interpret it
+owner and reason
+The responsible team and why the service chose this action.
+action_details
+JSON with instruction and relevant schemaName, tableName, rollingAvgVolume, volumeThreshold and hopProductDetails.
+business_owner
+The application’s manager_emp_id. Preserve any leading zeros.
+domain_description
+JSON with available managerName, level3Name, level4Name, level5Name, businessUnitDescription and gocDescription.
+domain_name
+NULL. Domain details do not determine Wholesale or Retail membership.
+Unused   sources_integration/catalog_api_source/csi_type_client.py   CsiTypeClient.fetch(), query at line 27.
+Verify the response and saved records
+The FIN1 example below shows the reported totals and one illustrative Retail row.
+{"runId":"b2773166-5c57-4a32-a403-270ddab67971",
+"runTimestamp":"2026-12-30T19:05:59.952814Z",
+"status":"COMPLETED_WITH_ERRORS","persisted":true,"persistenceError":null,
+"summary":{"total":474,"commonWholesale":307,"commonRetail":60,
+  "nrOnlyWholesale":10,"nrOnlyRetail":4,"dcOnly":144,
+  "actionRequired":301,"errors":4},
+"results":[{"csiId":"101","lineOfBusiness":"RETAIL","useCaseCode":"FIN1",
+  "reconResultCategory":"COMMON",
+  "presence":{"inDataCatalog":true,"inNrWholesale":true,"inNrRetail":true},
+  "dataCatalog":{"adsDesignation":"AR"},
+  "nuraRec":{"wholesaleHopType":"RECON","retailHopType":"Meta",
+             "retailAdsDesignation":"KR"},
+  "checks":{"adsMatch":false,"nrWholesaleTypeClass":"RECON",
+            "nrRetailTypeClass":"META","failedChecks":[]},
+  "outcome":{"recommendedAction":"UPDATE_ADS_DESIGNATION_RETAIL",
+             "owner":"NuraRec Tech SME","actionRequired":true,
+             "reason":"ADS designation differs between DC and Retail.",
+             "businessOwner":"0000012345","domainName":null}}]}
+Models   nurarec_processing/models/csi_reconciliation.py       Counts   CsiReconciliationService.reconcile()
+Why 474 CSIs produced 525 rows
+307 + 60 + 10 + 4 + 144 = 525 rows. Of the 474 distinct CSIs, 51 occur in both Wholesale and Retail. They each contribute two rows. The other 423 contribute one each.
+301 rows require action. This includes REVIEW. The other 224 have NO_ACTION.
+4 errors. Each row with a nonempty checks.failedChecks counts once (volume or arteryWholesale). With no failed rows, status is COMPLETED. Retail Artery, Schema Browser, hop and domain warnings do not increase this count. Inspect the rows to identify the four failures.
+Match the run in DBeaver
+Connect to sd-ztvn-u1hy.nam.nsroot.net:1524 as authorized user gfolygsm. In gfolygsm_db, open schema auto_config_managed. On each Data tab, filter run_id by the runId from your response. Each result row has a unique combination of run_id, csi_id and line_of_business.
+PostgreSQL table
+What to verify for that run
+om_dc_nr_csi_recon_run
+One summary row. Compare run_timestamp and status.
+om_dc_nr_csi_recon_result
+Count distinct csi_id values. Group by recon_result_category, line_of_business and recommended_action. Filter failed_checks to nonempty values and inspect csi_id, checks_detail and reason.
+The service writes directly to PostgreSQL in one asyncpg transaction. Flags use Y/N, failed_checks uses comma-separated text and checks_detail holds JSON. If persisted is false, read persistenceError even with HTTP 200.
+Storage   sources_integration/nurarec_source/reconciliation_store_client.py   ReconciliationStoreClient.store()
+run_sql line 105, res_cols lines 108–118, res_sql line 120. A replacement API is under review.
+Guide home      30 December 2026​Page 1 of 7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   # Schema Browser API
   NURAREC_CSI_RECONCILIATION__SCHEMA_BROWSER__BASE_URL: "https://olympus-api-schema-browser-uat1-icg-isg-olympus-data-176352.apps.namicgswd20u.ecs.dyn.nsroot.net"
