@@ -1,4 +1,47 @@
 
+Review Venkat’s original reconciliation requirements, my existing doc_understanding.txt document and the latest repository code.
+
+Correct and update the existing document based on the current implementation.
+
+Maintain Venkat’s original step-by-step structure and reconciliation scenarios. Do not introduce unnecessary steps or sections.
+
+Start with our application API (localhost:8080), followed by fetching the Data Catalog, Wholesale and Retail CSI lists, reconciliation scenarios, applicable lookups, recommendation generation and results storage.
+
+Under each relevant step or scenario, include:
+
+* Short explanation of what we are doing and why.
+* Related source code file path and method name.
+* Complete API URL and HTTP method.
+* Required headers.
+* Complete executable request body.
+* Database, schema and table names.
+* Actual SQL query, wherever applicable.
+* Small sample response.
+* How the received information is used and what action is recommended.
+
+Include these details directly wherever the API or database operation is used. Do not put all API details in a separate section or ask the reader to refer to another file to obtain the URL or payload.
+
+For example, when explaining the DC_ONLY scenario, include the applicable Wholesale and Retail Artery API details within that scenario itself.
+
+Similarly, when explaining NR_ONLY scenarios, include the applicable rolling average volume API details there.
+
+Explain the current result counts, error handling, database persistence and pending issues briefly wherever relevant.
+
+Use the latest implementation as the source of truth. Do not retain outdated information, invent endpoints or expose credentials.
+
+Keep the document concise, practical and executable. Anyone reading it should understand the entire application and be able to test the individual API calls using SoapUI or Postman.
+
+Do not make any code changes.
+
+Provide the complete updated master document in ONE plain-text copy-paste block suitable for Notepad++.
+
+
+
+
+
+
+
+
 Review the current repository, latest code changes, Venkat’s original requirements and my existing doc_understanding.txt document.
 
 Correct the outdated information and provide one updated master document explaining the complete NuraRec–Data Catalog CSI Reconciliation API from start to finish.
